@@ -89,18 +89,17 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 | `<leader>ts` | n | Toggle spell | `lua/config/keymaps.lua` |
 | `<leader>tn` | n | Toggle relative numbers | `lua/config/keymaps.lua` |
 | `<leader>td` | n | Toggle diagnostics | `lua/config/keymaps.lua` |
-| `<leader>ta` | n | Toggle diagnostics and completion | `lua/config/keymaps.lua` |
+| `<leader>ta` | n | Toggle diagnostics and completion | `lua/plugins/completion.lua` |
 | `<leader>tl` | n | Toggle whitespace characters | `lua/config/keymaps.lua` |
 | `<leader>ti` | n | Toggle inlay hints | `lua/config/keymaps.lua` |
 | `<leader>tm` | n | Toggle Markdown rendering | `lua/plugins/markdown.lua` |
-| `<leader>tt` | n | Next theme (limei, gruvbox-material, farout) | `lua/plugins/colorscheme.lua` |
 | `<leader>tc` | n | Toggle code context | `lua/plugins/treesitter-context.lua` |
 
 ## `<leader>u` Undo
 
 | Key | Mode | Does | Defined in |
 |---|---|---|---|
-| `<leader>uu` | n | Undo tree | `lua/config/keymaps.lua` |
+| `<leader>uu` | n | Undo tree | `lua/plugins/undotree.lua` |
 
 ## `<leader>w` Windows
 

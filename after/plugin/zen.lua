@@ -1,58 +1,64 @@
--- Zen mode: <leader>z hides the editor chrome (numbers, signs, statusline) and brings it back.
+-- Zen mode: <leader>z hides the editor chrome (numbers, signs, statusline) and brings it back,
+-- in every window, whichever one you toggle it from.
+
+local window_options = {
+    number = false,
+    relativenumber = false,
+    signcolumn = 'no',
+    foldcolumn = '0',
+    cursorline = false,
+    list = false,
+    colorcolumn = '',
+}
+local global_options = { showmode = false, laststatus = 0, ruler = false, showcmd = false }
 
 local zen_enabled = false
-local saved_options = {}
+local saved_global, saved_default, saved_window = {}, {}, {}
+
+local function windows()
+    return vim.tbl_filter(function(win)
+        return vim.api.nvim_win_get_config(win).relative == ''
+            and vim.bo[vim.api.nvim_win_get_buf(win)].buftype ~= 'terminal'
+    end, vim.api.nvim_list_wins())
+end
 
 local function zen_mode()
     zen_enabled = not zen_enabled
 
     if zen_enabled then
-        -- Save current options
-        saved_options = {
-            number = vim.opt.number:get(),
-            relativenumber = vim.opt.relativenumber:get(),
-            signcolumn = vim.opt.signcolumn:get(),
-            foldcolumn = vim.opt.foldcolumn:get(),
-            cursorline = vim.opt.cursorline:get(),
-            showmode = vim.opt.showmode:get(),
-            laststatus = vim.opt.laststatus:get(),
-            ruler = vim.opt.ruler:get(),
-            showcmd = vim.opt.showcmd:get(),
-            list = vim.opt.list:get(),
-            listchars = vim.opt.listchars:get(),
-            colorcolumn = vim.opt.colorcolumn:get(),
-        }
-
-        -- Hide editor distractions
-        vim.opt.number = false
-        vim.opt.relativenumber = false
-        vim.opt.signcolumn = 'no'
-        vim.opt.foldcolumn = '0'
-        vim.opt.cursorline = false
-        vim.opt.showmode = false
-        vim.opt.laststatus = 0
-        vim.opt.ruler = false
-        vim.opt.showcmd = false
-
-        -- Hide invisible characters
-        vim.opt.list = false
-        vim.opt.listchars = {}
-
-        -- Hide color columns
-        vim.opt.colorcolumn = ''
-
-        vim.notify('Zen mode enabled 🧘', vim.log.levels.INFO)
-    else
-        -- Restore original options
-        for option, value in pairs(saved_options) do
-            vim.opt[option] = value
+        saved_window = {}
+        for name, value in pairs(global_options) do
+            saved_global[name] = vim.go[name]
+            vim.go[name] = value
         end
-
-        vim.notify('Zen mode disabled', vim.log.levels.INFO)
+        for _, win in ipairs(windows()) do
+            saved_window[win] = {}
+            for name in pairs(window_options) do
+                saved_window[win][name] = vim.wo[win][name]
+            end
+        end
+        for name, value in pairs(window_options) do
+            saved_default[name] = vim.go[name]
+            for _, win in ipairs(windows()) do
+                vim.wo[win][name] = value
+            end
+            vim.go[name] = value
+        end
+    else
+        for name, value in pairs(global_options) do
+            vim.go[name] = saved_global[name]
+        end
+        for name in pairs(window_options) do
+            -- A window opened during zen mode has nothing saved: give it the defaults.
+            for _, win in ipairs(windows()) do
+                local value = (saved_window[win] or saved_default)[name]
+                vim.wo[win][name] = value
+            end
+            vim.go[name] = saved_default[name]
+        end
     end
+
+    vim.notify('Zen mode ' .. (zen_enabled and 'enabled 🧘' or 'disabled'))
 end
 
--- Toggle with <leader>z
-vim.keymap.set('n', '<leader>z', zen_mode, {
-    desc = 'Toggle Zen Mode',
-})
+vim.keymap.set('n', '<leader>z', zen_mode, { desc = 'Toggle Zen Mode' })

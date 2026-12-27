@@ -1,6 +1,6 @@
-
 -- Colorschemes: limei (default), gruvbox-material and farout.
--- Use Snacks' built-in colorscheme picker with <leader>uc (UI: colorscheme).
+--   :Theme          choose one in the Snacks picker
+--   :Theme <name>   pick one directly
 -- The choice is remembered. More are in extra/colorschemes.lua.
 -- limei follows its stable/v1.3 branch, so it only changes when you change this line.
 local saved = vim.fn.stdpath('state') .. '/theme'
@@ -30,31 +30,39 @@ return {
 
         require('limei').setup({
             palette = {
-                fg = '#a29e98',
-                variable = '#a29e98',
-                callable = '#948b84',
-                structure = '#8f7c74',
-                literal = '#838a7e',
-                numeric = '#9d8678', -- copper (was #998a76 amber)
-                type = '#8d928e', -- sage grey (was #94917e olive)
-                symbol = '#898388',
-                logic = '#938580', -- rose-beige (was #878571 olive)
-                conflict = '#8f7973',
-                transform = '#907d6e',
-                error = '#8f797b',
-                information = '#7b8082',
-                navigation = '#998c87', -- rose-beige (was #8d8874 olive-gold)
-                success = '#7a8273',
-                warning = '#998a76',
+                -- almost everything is neutral grey
+                fg = '#9a9894',
+                variable = '#9a9894',
+                fg_dim = '#85837f',
+                type = '#85837f',
+                navigation = '#85837f',
+                information = '#85837f',
+                numeric = '#9a9894',
+                symbol = '#9a9894',
+                logic = '#9a9894',
+                -- focus 1: functions
+                callable = '#ba9b7d',
+                -- focus 2: flow (if, while, return, declarations)
+                structure = '#a47571',
+                transform = '#a47571',
+                conflict = '#a47571',
+                -- focus 3: strings
+                literal = '#7b907b',
+                -- comments
+                fg_muted = '#65635f',
+                -- problems
+                error = '#b56b69',
+                warning = '#b78a6b',
+                success = '#77957c',
             },
             highlights = {
-                LimeiOperator = { fg = '#837f78' },
+                LimeiOperator = { fg = '#6e6b68' },
                 MCursor = { fg = '#101010', bg = '#8d818a' },
 
                 WinSeparator = { fg = '#373330' },
 
-                MatchParen = { fg = '#98746b', bold = true },
-                LimeiMatchDelimiter = { fg = '#98746b', bold = true },
+                MatchParen = { fg = '#a47571', bold = true },
+                LimeiMatchDelimiter = { fg = '#a47571', bold = true },
 
                 LspReferenceText = { bg = '#171717' },
                 LspReferenceRead = { bg = '#171717' },
@@ -62,49 +70,49 @@ return {
 
                 -- sticky scope header (nvim-treesitter-context)
                 TreesitterContext = { bg = '#1a1917' },
-                TreesitterContextLineNumber = { fg = '#64605a', bg = '#1a1917' },
+                TreesitterContextLineNumber = { fg = '#5f5a55', bg = '#1a1917' },
                 TreesitterContextBottom = { underline = true, sp = '#373330' },
                 TreesitterContextLineNumberBottom = { underline = true, sp = '#373330' },
                 TreesitterContextSeparator = { fg = '#373330' },
 
-                -- active line: warm, visible, but still well below the visual selection (#292724)
+                -- active line: visible, but still well below the visual selection
                 CursorLine = { bg = 'NONE' },
                 CursorLineSign = { bg = '#1c1a18' },
                 CursorLineFold = { bg = '#1c1a18' },
 
                 -- line number of the active line carries the accent
-                CursorLineNr = { fg = '#a2736c', bg = '#1c1a18', bold = true },
+                CursorLineNr = { fg = '#a47571', bg = '#1c1a18', bold = true },
 
-                Visual = { bg = '#3a2b29' }, -- brick wash, same hue family as the line number
-                VisualNOS = { bg = '#3a2b29' },
+                Visual = { bg = '#2a2725' }, -- quiet grey wash
+                VisualNOS = { bg = '#2a2725' },
 
                 -- jump label: colored letter, no background
-                FlashLabel = { fg = '#b5806f', bg = 'NONE', bold = true },
+                FlashLabel = { fg = '#ba9b7d', bg = 'NONE', bold = true },
 
                 -- other matches: quiet grey text
-                FlashMatch = { fg = '#837f78', bg = 'NONE' },
+                FlashMatch = { fg = '#6e6b68', bg = 'NONE' },
 
                 -- the match you're currently on
-                FlashCurrent = { fg = '#a9a59f', bg = 'NONE', bold = true },
+                FlashCurrent = { fg = '#9a9894', bg = 'NONE', bold = true },
 
                 -- everything else dims while jumping
-                FlashBackdrop = { fg = '#4a4641' },
+                FlashBackdrop = { fg = '#4b4743' },
 
                 -- the search prompt
                 FlashPrompt = { bg = 'NONE' },
-                FlashPromptIcon = { fg = '#a2736c', bg = 'NONE' },
+                FlashPromptIcon = { fg = '#a47571', bg = 'NONE' },
                 -- the folded line: same warm tone as the active line
-                Folded = { fg = '#8a857d', bg = '#1c1a18' },
+                Folded = { fg = '#6e6b68', bg = '#1c1a18' },
                 UfoFoldedBg = { bg = '#1c1a18' },
-                UfoFoldedFg = { fg = '#8a857d' },
+                UfoFoldedFg = { fg = '#6e6b68' },
 
                 -- the "󰁂 12 lines" count and ellipsis
-                UfoFoldedEllipsis = { fg = '#a2736c', bg = '#1c1a18', bold = true },
+                UfoFoldedEllipsis = { fg = '#a47571', bg = '#1c1a18', bold = true },
 
                 -- when your cursor is on the fold: a touch brighter
                 UfoCursorFoldedLine = { bg = '#221f1c' },
 
-                FoldColumn = { fg = '#5a5650', bg = 'NONE' },
+                FoldColumn = { fg = '#5f5a55', bg = 'NONE' },
             },
         })
 
@@ -116,9 +124,13 @@ return {
             desc = 'Remember the selected colorscheme',
         })
 
-        vim.api.nvim_create_user_command('Theme', function()
-            Snacks.picker.colorschemes()
-        end, { desc = 'UI: Choose colorscheme' })
+        vim.api.nvim_create_user_command('Theme', function(opts)
+            if opts.args == '' then
+                Snacks.picker.colorschemes()
+            else
+                apply(opts.args)
+            end
+        end, { nargs = '?', complete = 'color', desc = 'UI: choose colorscheme' })
 
         local name = vim.uv.fs_stat(saved) and vim.fn.readfile(saved)[1]
         if not (name and apply(name)) then

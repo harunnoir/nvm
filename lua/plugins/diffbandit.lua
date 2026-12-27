@@ -3,7 +3,7 @@
 return {
     'CoreyKaylor/diffbandit.nvim',
     config = function()
-        require("diffbandit").setup({})
+        require('diffbandit').setup({})
 
         local group = vim.api.nvim_create_augroup('user_diffbandit_foldcolumn', { clear = true })
         local function hide_foldcolumn(tabpage)

@@ -54,12 +54,14 @@ end
 return {
     'Diogo-ss/42-header.nvim',
     config = function()
+        -- USER is unset in some containers and CI runners.
+        local user = vim.env.USER or vim.env.USERNAME or vim.uv.os_get_passwd().username
         require('42header').setup({
             default_map = false,
             -- The header follows the filename, so renaming a file fixes it.
             auto_update = true,
-            user = vim.env.USER or vim.env.USERNAME,
-            mail = vim.env.USER .. '@student.1337.ma',
+            user = user,
+            mail = user .. '@student.1337.ma',
         })
 
         vim.api.nvim_create_user_command('Format42', format42, { desc = 'Format the file to the 42 norm' })

@@ -73,7 +73,10 @@ installed() {
         solc_select) has solc-select ;;
         rust) has rustc && has cargo && has rust-analyzer ;;
         typescript_language_server) has typescript-language-server ;;
-        parser_*) [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/parser/${1#parser_}.so" ] ;; # Neovim's own data dir, not the tools folder
+        parser_*)
+            nvim_ok || return 1
+            NVIM_INSTALL=1 nvim --headless "+lua local found=false; for _, name in ipairs(require('nvim-treesitter').get_installed()) do if name == '${1#parser_}' then found=true end end; vim.cmd(found and 'qa' or 'cquit')" +qa >/dev/null 2>&1
+            ;;
         *) has "$1" ;;
     esac
 }

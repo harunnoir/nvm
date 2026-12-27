@@ -31,7 +31,7 @@ tools_for() {
         shell) echo 'node shellcheck shfmt bash_language_server parser_bash' ;;
         solidity) echo 'node uv foundry solidity_language_server slither solc_select parser_solidity' ;;
         security) echo 'uv semgrep bandit' ;;
-        ai) echo 'opencode' ;;
+        ai) echo 'node opencode' ;; # Copilot runs on Node
         notes) echo 'zk' ;;
         markdown | beancount) echo '' ;; # plugins only
     esac
@@ -91,7 +91,11 @@ case " $names " in *' 42 '*) names=$(unique c $names) ;; esac
 case $command in
     names) printf '%s\n' $NAMES ;;
     check) # For the editor: one missing tool per line, nothing when all is well.
-        for tool in $(missing $ESSENTIAL $(wanted $(enabled))); do echo "$tool"; done ;;
+        # Parser names are implementation details of the env installer. Neovim
+        # translates them into friendly names below, so never expose parser_* here.
+        for tool in $(missing $ESSENTIAL $(wanted $(enabled))); do
+            case $tool in parser_*) ;; *) echo "$tool" ;; esac
+        done ;;
     status)
         say "Features (this machine: $FEATURES_FILE)"
         for name in $NAMES; do

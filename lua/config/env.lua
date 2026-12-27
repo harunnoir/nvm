@@ -39,9 +39,13 @@ local function offer(result)
             skip[name] = true
         end
     end
-    local missing = vim.tbl_filter(function(name)
-        return not skip[name]
-    end, vim.split(result.stdout or '', '%s+', { trimempty = true }))
+    local raw_missing = vim.split(result.stdout or '', '%s+', { trimempty = true })
+    local missing = {}
+    for _, name in ipairs(raw_missing) do
+        if not name:match('^parser_') and not skip[name] then
+            missing[#missing + 1] = name
+        end
+    end
     if #missing == 0 then
         return
     end

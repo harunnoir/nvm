@@ -39,7 +39,7 @@ a change. `-n` shows the plan only; `-y` does not ask. `sudo` is never used.
 | `shell` | ShellCheck, shfmt, bash language server |
 | `solidity` | Foundry, language server, Slither, solc-select |
 | `security` | Semgrep, Bandit |
-| `ai` | 99 and opencode (needs a network to use) |
+| `ai` | 99, opencode and Copilot completion (needs a network to use) |
 | `markdown` | rendered headings, tables and checkboxes |
 | `notes` | zk and punchlist |
 | `beancount` | plain-text accounting |
@@ -245,14 +245,14 @@ In a Neovim terminal, `fzf`, `lazygit` and a nested `nvim` receive these keys th
 
 ## Themes
 
-limei (default), gruvbox-material and farout. `<leader>tt` cycles, `:Theme <name>` picks, and the
-choice is remembered.
+limei (default), gruvbox-material and farout. `:Theme` opens the picker, `:Theme <name>` picks one
+directly, and the choice is remembered.
 
 ## Keys
 
 `<Space>` is the leader; pause after it for the list. Groups: `a` whole buffer,
 `b` buffers, `c` code, `f` find, `g` git, `p` python (uv), `q` problems, `r` run (selection or
-buffer), `s` save (`<C-s>` saves too, in any mode), `t` toggles, `w` windows, `x` terminal, `4` 42 school, `9` AI (99), `u` undo. `<leader>ta` switches diagnostics and
+buffer), `s` save (`<C-s>` saves too, in any mode), `t` toggles, `u` undo, `w` windows, `x` terminal, `4` 42 school, `9` AI (99). `<leader>ta` switches diagnostics and
 completion off and on together; `<leader>ti` shows inferred types inline. Every key is listed in
 `KEYS.md`. Neovim's own LSP keys still work (`grn`, `gra`, `grr`, `K`, `gO`).
 

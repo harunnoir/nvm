@@ -51,22 +51,13 @@ map('n', '<leader>wm', function()
     end
 end, 'Toggle window maximize')
 
--- Toggles. Wrap, spell, relative numbers, whitespace, inlay hints, diagnostics and
--- completion.
+-- Core toggles. Plugin-specific toggles live with their plugin.
 map('n', '<leader>tw', '<cmd>set wrap!<cr>', 'Toggle wrap')
 map('n', '<leader>ts', '<cmd>set spell!<cr>', 'Toggle spell')
 map('n', '<leader>tn', '<cmd>set relativenumber!<cr>', 'Toggle relative numbers')
 map('n', '<leader>td', function()
     vim.diagnostic.enable(not vim.diagnostic.is_enabled())
 end, 'Toggle diagnostics')
-map('n', '<leader>ta', function()
-    -- vim.g.assist is read by plugins/completion.lua; nil means on.
-    local on = vim.g.assist == false
-    vim.g.assist = on
-    vim.diagnostic.enable(on)
-    vim.notify('Diagnostics and completion ' .. (on and 'on' or 'off'))
-end, 'Toggle diagnostics and completion')
-
 map('n', '<leader>tl', function()
     vim.opt.list = not vim.opt.list:get()
     vim.notify('whitespace: ' .. (vim.opt.list:get() and 'on' or 'off'))
@@ -77,12 +68,6 @@ map('n', '<leader>ti', function()
     vim.lsp.inlay_hint.enable(on)
     vim.notify('Inlay hints ' .. (on and 'on' or 'off'))
 end, 'Toggle inlay hints')
-
--- Neovim's built-in undo tree.
-map('n', '<leader>uu', function()
-    pcall(vim.cmd.packadd, 'nvim.undotree')
-    vim.cmd('Undotree')
-end, 'Undo tree')
 
 -- Toggle fold of current line
 map('n', '<Tab>', 'za', 'Toggle fold')

@@ -20,6 +20,10 @@
       "rev": "7040bd4402289ee20c033a9d1f243ec4d44942dd",
       "src": "https://github.com/hxueh/beancount.nvim"
     },
+    "blink-cmp-copilot": {
+      "rev": "439cff78780c033aa23cf061d7315314b347e3c1",
+      "src": "https://github.com/giuxtaposition/blink-cmp-copilot"
+    },
     "blink.cmp": {
       "rev": "78336bc89ee5365633bcf754d93df01678b5c08f",
       "src": "https://github.com/saghen/blink.cmp",
@@ -37,6 +41,10 @@
     "conform.nvim": {
       "rev": "016802de402556da54c36bd7359b441266b01cdd",
       "src": "https://github.com/stevearc/conform.nvim"
+    },
+    "copilot.lua": {
+      "rev": "7eb62241188f9145a7e39fe8d1624c8c68c5bcda",
+      "src": "https://github.com/zbirenbaum/copilot.lua"
     },
     "diffbandit.nvim": {
       "rev": "dfddfdecb0c22738c2f23cb24a6eb4b7bb8f0d5f",
@@ -209,6 +217,10 @@
       "rev": "b6bb66ee46421b7965cbc961c9fae89310a87bd1",
       "src": "https://github.com/rachartier/tiny-cmdline.nvim"
     },
+    "tiny-inline-diagnostic.nvim": {
+      "rev": "02804864ff560cf99be11ba4e5a0a7ef62f8593b",
+      "src": "https://github.com/rachartier/tiny-inline-diagnostic.nvim"
+    },
     "todo-comments.nvim": {
       "rev": "31e3c38ce9b29781e4422fc0322eb0a21f4e8668",
       "src": "https://github.com/folke/todo-comments.nvim"
@@ -220,6 +232,10 @@
     "twilight.nvim": {
       "rev": "664e752f4a219801265cc3fc18782b457b58c1e1",
       "src": "https://github.com/folke/twilight.nvim"
+    },
+    "undotree": {
+      "rev": "4725ab781112592e8cf13e457d4c13a038c9ebd0",
+      "src": "https://github.com/mbbill/undotree"
     },
     "uv.nvim": {
       "rev": "62133bdaabba24e879a8b7fb8a75f24b54c2c9f6",

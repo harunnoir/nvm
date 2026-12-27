@@ -103,6 +103,7 @@ return {
                         end
                         _99.set_model(choice)
                         chosen = choice
+                        vim.fn.mkdir(vim.fs.dirname(model_file), 'p')
                         pcall(vim.fn.writefile, { choice }, model_file)
                         vim.notify('99 model: ' .. choice)
                         if after then

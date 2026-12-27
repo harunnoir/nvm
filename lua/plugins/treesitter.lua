@@ -12,7 +12,9 @@ vim.api.nvim_create_autocmd('PackChanged', {
             if not data.active then
                 vim.cmd.packadd('nvim-treesitter')
             end
-            pcall(vim.cmd, 'TSUpdate')
+            -- Do not run TSUpdate automatically. It updates every parser and can
+            -- repeatedly prompt or install parsers across languages. Keep the
+            -- enabled-feature parser install explicit through sh/env.sh.
         end
     end,
 })

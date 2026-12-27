@@ -13,10 +13,23 @@ return {
     'rafamadriz/friendly-snippets',
 
     config = function()
+        local sources = {
+            default = { 'lsp', 'path', 'snippets', 'buffer' },
+            providers = {},
+        }
+        if vim.g.copilot_enabled then
+            sources.default[#sources.default + 1] = 'copilot'
+            sources.providers.copilot = {
+                name = 'copilot',
+                module = 'blink-cmp-copilot',
+                score_offset = 100,
+                async = true,
+            }
+        end
+
         require('blink.cmp').setup({
             enabled = function()
-                return vim.g.assist ~= false
-                    and vim.bo.buftype ~= 'prompt'
+                return vim.g.assist ~= false and vim.bo.buftype ~= 'prompt'
             end,
 
             keymap = vim.tbl_extend('force', {
@@ -103,18 +116,18 @@ return {
                 },
             },
 
-            sources = {
-                default = {
-                    'lsp',
-                    'path',
-                    'snippets',
-                    'buffer',
-                },
-            },
+            sources = sources,
 
             fuzzy = {
                 implementation = 'prefer_rust',
             },
         })
+
+        vim.keymap.set('n', '<leader>ta', function()
+            local on = vim.g.assist == false
+            vim.g.assist = on
+            vim.diagnostic.enable(on)
+            vim.notify('Diagnostics and completion ' .. (on and 'on' or 'off'))
+        end, { desc = 'Toggle diagnostics and completion' })
     end,
 }
