@@ -17,7 +17,8 @@ describe() {
         nvim) echo "Neovim ${NVIM_VERSION:-latest stable}, official release into $SHARE/neovim" ;;
         rg) echo "ripgrep, the search behind the picker (release binary into $BIN)" ;;
         fd) echo 'fd, the file finder behind the picker (release binary)' ;;
-        lazygit) echo 'lazygit, optional standalone Git UI (release binary)' ;;
+        lazygit) echo 'lazygit, optional standalone Git UI (latest release binary)' ;;
+        tmux) echo "tmux, optional terminal multiplexer (latest source build under $SHARE)" ;;
         zk) echo 'zk, the plain-text note tool behind the notes feature (release binary)' ;;
         vscode_langservers) echo 'HTML and CSS language servers (via npm)' ;;
         tree_sitter) echo 'tree-sitter CLI, builds syntax parsers (release binary)' ;;
@@ -65,6 +66,7 @@ installed() {
         basedpyright) has basedpyright-langserver ;;
         clang_format) has clang-format ;;
         gcc_latest) has g++-latest ;;
+        tmux) has tmux ;;
         bash_language_server) has bash-language-server ;;
         foundry) has forge ;;
         solidity_language_server) has nomicfoundation-solidity-language-server ;;
@@ -87,7 +89,7 @@ missing() {
 # (everything sh/env.sh installs). Neovim's parsers are built by Neovim itself.
 dest_for() {
     case $1 in
-        nvim | zk | rg | fd | lazygit | tree_sitter | uv | opencode | parser_*) echo core ;;
+        nvim | zk | rg | fd | lazygit | tmux | tree_sitter | uv | opencode | parser_*) echo core ;;
         *) echo lang ;;
     esac
 }
@@ -137,6 +139,116 @@ install_fd() {
 install_lazygit() {
     if [ "$OS" = linux ]; then name=linux; else name=darwin; fi
     install_from jesseduffield/lazygit "_${name}_${CPU}"'\.tar\.gz$' lazygit
+}
+
+# Build libevent in the tools folder when the system has no development package.
+install_tmux_libevent() {
+    prefix=$SHARE/libevent
+    [ -f "$prefix/lib/pkgconfig/libevent.pc" ] && return 0
+
+    event_url=$(release_url libevent/libevent 'libevent-[0-9.]+-stable\.tar\.gz$')
+    [ -n "$event_url" ] || { warn 'could not find the latest stable libevent source release'; return 1; }
+    tmp=$(mktemp -d) || return 1
+    fetch "$event_url" "$tmp/source.tar.gz" && tar -xzf "$tmp/source.tar.gz" -C "$tmp" || {
+        rm -rf "$tmp"
+        return 1
+    }
+    source_dir=$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'libevent-*' | head -n 1)
+    [ -n "$source_dir" ] || { rm -rf "$tmp"; warn 'libevent source archive has an unexpected layout'; return 1; }
+
+    jobs=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
+    if (cd "$source_dir" && ./configure --prefix="$prefix" --libdir="$prefix/lib" && make -j "$jobs" && make install); then
+        rm -rf "$tmp"
+        [ -f "$prefix/lib/pkgconfig/libevent.pc" ] || { warn 'libevent installed without its pkg-config file'; return 1; }
+        return 0
+    fi
+    rm -rf "$tmp"
+    warn 'building libevent failed; tmux was not installed'
+    return 1
+}
+
+install_tmux_yacc() {
+    prefix=$SHARE/byacc
+    [ -x "$prefix/bin/yacc" ] && return 0
+
+    tmp=$(mktemp -d) || return 1
+    fetch 'https://invisible-island.net/datafiles/release/byacc.tar.gz' "$tmp/source.tar.gz" &&
+        tar -xzf "$tmp/source.tar.gz" -C "$tmp" || { rm -rf "$tmp"; return 1; }
+    source_dir=$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'byacc-*' | head -n 1)
+    [ -n "$source_dir" ] || { rm -rf "$tmp"; warn 'byacc source archive has an unexpected layout'; return 1; }
+
+    jobs=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
+    if (cd "$source_dir" && ./configure --prefix="$prefix" && make -j "$jobs" && make install); then
+        rm -rf "$tmp"
+        [ -x "$prefix/bin/yacc" ] || { warn 'byacc installed without its yacc executable'; return 1; }
+        return 0
+    fi
+    rm -rf "$tmp"
+    warn 'building byacc failed; tmux was not installed'
+    return 1
+}
+
+install_tmux() {
+    has make || { warn 'make is required to build tmux'; return 1; }
+    has cc || has gcc || has clang || { warn 'a C compiler is required to build tmux'; return 1; }
+
+    tmux_url=$(release_url tmux/tmux 'tmux-[0-9.]+[a-z]?\.tar\.gz$')
+    [ -n "$tmux_url" ] || { warn 'could not find the latest tmux source release'; return 1; }
+    version=${tmux_url##*/tmux-}
+    version=${version%.tar.gz}
+
+    event_prefix=''
+    if ! { has pkg-config && pkg-config --exists libevent; }; then
+        install_tmux_libevent || return 1
+        event_prefix=$SHARE/libevent
+    fi
+    yacc_prefix=''
+    if ! has yacc && ! has byacc && ! has bison; then
+        install_tmux_yacc || return 1
+        yacc_prefix=$SHARE/byacc
+    fi
+
+    tmp=$(mktemp -d) || return 1
+    fetch "$tmux_url" "$tmp/source.tar.gz" && tar -xzf "$tmp/source.tar.gz" -C "$tmp" || {
+        rm -rf "$tmp"
+        return 1
+    }
+    source_dir=$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'tmux-*' | head -n 1)
+    [ -n "$source_dir" ] || { rm -rf "$tmp"; warn 'tmux source archive has an unexpected layout'; return 1; }
+    if [ -e "$BIN/tmux" ] && [ ! -L "$BIN/tmux" ]; then
+        rm -rf "$tmp"
+        warn "$BIN/tmux is a real file, not a link; move it yourself before installing tmux"
+        return 1
+    fi
+
+    jobs=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
+    prefix=$SHARE/tmux-$version
+    if (
+        cd "$source_dir" || exit 1
+        if [ -n "$yacc_prefix" ]; then export PATH="$yacc_prefix/bin:$PATH"; fi
+        if [ -n "$event_prefix" ]; then
+            export PKG_CONFIG_PATH="$event_prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+            export CPPFLAGS="-I$event_prefix/include${CPPFLAGS:+ $CPPFLAGS}"
+            export LDFLAGS="-L$event_prefix/lib -Wl,-rpath,$event_prefix/lib${LDFLAGS:+ $LDFLAGS}"
+        fi
+        ./configure --prefix="$prefix" &&
+            make -j "$jobs" &&
+            make install DESTDIR="$tmp/stage"
+    ); then
+        built=$tmp/stage$prefix
+        [ -x "$built/bin/tmux" ] || { rm -rf "$tmp"; warn 'tmux build did not produce its binary'; return 1; }
+        "$built/bin/tmux" -V || { rm -rf "$tmp"; warn 'built tmux could not run; existing version was left alone'; return 1; }
+        if [ ! -x "$prefix/bin/tmux" ]; then
+            mkdir -p "$SHARE" && mv "$built" "$prefix" || { rm -rf "$tmp"; return 1; }
+        fi
+        mkdir -p "$BIN" && ln -sf "$prefix/bin/tmux" "$BIN/tmux" || { rm -rf "$tmp"; return 1; }
+        "$BIN/tmux" -V || { rm -rf "$tmp"; warn 'installed tmux could not run'; return 1; }
+        rm -rf "$tmp"
+        return 0
+    fi
+    rm -rf "$tmp"
+    warn 'building tmux failed; check for ncurses development headers'
+    return 1
 }
 
 install_tree_sitter() {

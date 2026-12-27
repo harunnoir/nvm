@@ -5,7 +5,7 @@
 ROOT=$(cd "$HERE/.." && pwd)
 
 # Where tools go. Two folders, so a small home session can point them at a big disk:
-#   core      Neovim and its helpers (ripgrep, fd, tree-sitter, uv; optional LazyGit)
+#   core      Neovim and helpers (ripgrep, fd, tree-sitter, uv; optional LazyGit, tmux)
 #   language  everything sh/env.sh installs (servers, formatters, Go, Rust, Node)
 # The language folder defaults to the core one, so answering Enter twice keeps one folder.
 # The first install asks and remembers the answer in HOME_FILE (line 1 core, line 2

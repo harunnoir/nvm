@@ -6,7 +6,7 @@ Neovim's own `vim.pack` fetches plugins and pins them in `nvim-pack-lock.json`.
 ## New machine in three commands
 
     git clone git@github.com:harunnoir/nvim.git ~/.config/nvim
-    ~/.config/nvim/sh/install.sh        # core only; asks before each step
+    ~/.config/nvim/sh/install.sh        # core tools; separately asks about optional LazyGit and tmux
     ~/.config/nvim/sh/env.sh enable python   # only the features you want
     nvim                                # first start fetches the plugins
 
@@ -64,7 +64,8 @@ each and waits; Enter keeps it, or type another full path (`~` works):
     Neovim and its helpers [/home/you/.local]:
     Language tools (servers, formatters, compilers) [/home/you/.local]:
 
-- **Neovim and its helpers**: Neovim, ripgrep, fd, tree-sitter, uv; LazyGit is an optional standalone install (`sh/install.sh`).
+- **Neovim and its helpers**: Neovim, ripgrep, fd, tree-sitter and uv. LazyGit and tmux are
+  optional standalone tools offered by `sh/install.sh`.
 - **Language tools**: everything `sh/env.sh` installs (clangd, Go, Rust, Node, the formatters, linters).
   The second answer defaults to the first, so Enter twice keeps one folder.
 
@@ -97,7 +98,7 @@ README that says what the folder is for.
     after/plugin/          small features that are not plugins (run, statusline, zen, pydoc)
     spell/                 your spelling dictionary
     extra/                 optional plugins, not loaded; move one into lua/plugins/
-    sh/                    installers: install.sh (core), env.sh (features), nvim.sh (updates)
+    sh/                    installers: install.sh, update-tools.sh, env.sh, nvim.sh
     ftdetect/              teach Neovim a new file type (example: *.notes)
     indent/                indent rules for a filetype (example: notes)
     syntax/                regex highlighting for a filetype with no parser (example: notes)
@@ -113,6 +114,10 @@ plugin that does it, so you can swap the plugin and keep the file.
 
 - **Neovim:** the config requires 0.13 or newer. New installs take the latest stable release;
   updating an existing install is your call (`sh/nvim.sh`). CI checks the minimum supported version.
+- **Standalone helpers:** `sh/update-tools.sh [rg fd tree_sitter uv lazygit tmux]` offers the latest
+  releases (no names means all six) and installs into your tools folder, not over system copies.
+  `sh/install.sh` also asks separately about installing/updating LazyGit and tmux. Tmux and missing
+  libevent/yacc build dependencies are compiled locally; restart the tmux server after upgrading.
 - **Plugins are pinned** by `nvim-pack-lock.json`, and nothing updates by itself.
 - **Before updating plugins, commit.** If an update breaks something, restore the lockfile with
   `git checkout nvim-pack-lock.json` and check `:help vim.pack.update()` for how to return to
@@ -198,9 +203,12 @@ A project's own `.clang-format` or `biome.json` always overrides the defaults he
 ## Git, AI and surround
 
 - **Git:** Lazygit is the optional standalone Git UI; `sh/install.sh` asks whether to install it.
-  Run `lazygit` from a shell for staging, commits, branches, history, stashes and more. Neovim only
-  shows inline changes and offers hunk navigation/preview (`[h`, `]h`, `<leader>gh`) and blame
-  (`<leader>gB`); it does not launch Lazygit or provide Git workflow commands.
+  Run `lazygit` from a shell for staging, commits, branches, history, stashes and more. Gitsigns
+  gives Neovim inline changes, hunk navigation/preview (`[h`, `]h`, `<leader>gh`) and blame
+  (`<leader>gB`).
+- **DiffBandit (testing):** `:DiffBandit orig` compares the current buffer with disk;
+  `:DiffBandit git` opens a side-by-side working-tree review, with Ghostty/Kitty ribbons when
+  supported. It adds no keymaps and has Git workflow subcommands too; keep using Lazygit for those.
 - **99** (feature `ai`, `<leader>9`): `sh/env.sh enable ai` installs `opencode`, then `:AiLogin` signs in (pick GitHub Copilot).
   The first `<leader>9s` asks which model to use; `:AiModel` changes it later. `s` search, `v` (visual)
   rewrites the selection, `o` open, `x` stop, `l` logs. 99 writes into `tmp/`, which is ignored globally.
@@ -223,6 +231,14 @@ terminal mode. Neovim needs tmux to forward the keys, so put this in `~/.tmux.co
     bind -n C-l if-shell "$is_vim" 'send-keys C-l' 'select-pane -R'
     bind C-l send-keys C-l       # prefix + Ctrl-l clears a shell outside Neovim
 
+For DiffBandit’s Ghostty/Kitty connector ribbons inside tmux, use tmux 3.3 or newer and add:
+
+    set -g allow-passthrough on
+    set -as terminal-features ',xterm-ghostty:RGB'  # use xterm-kitty:RGB in Kitty
+
+Reload the config and reattach. After upgrading tmux, close sessions you need to preserve and
+restart the server; a running server keeps using its old binary.
+
 In a Neovim terminal, `fzf`, `lazygit` and a nested `nvim` receive these keys themselves, and
 `Alt-l` clears the screen. `Tab` folds, and inside tmux it is usually the same key as `Ctrl-i`
 (jump forward), so `Ctrl-i` folds there too. Over `ssh` from a Neovim terminal the outer Neovim takes the keys.
@@ -237,8 +253,8 @@ choice is remembered.
 `<Space>` is the leader; pause after it for the list. Groups: `a` whole buffer,
 `b` buffers, `c` code, `f` find, `g` git, `p` python (uv), `q` problems, `r` run (selection or
 buffer), `s` save (`<C-s>` saves too, in any mode), `t` toggles, `w` windows, `x` terminal, `4` 42 school, `9` AI (99), `u` undo. `<leader>ta` switches diagnostics and
-completion off and on together; `<leader>ti` shows inferred types inline. Every key is listed in `KEYS.md`. Neovim's own LSP keys still work (`grn`, `gra`,
-`grr`, `K`, `gO`).
+completion off and on together; `<leader>ti` shows inferred types inline. Every key is listed in
+`KEYS.md`. Neovim's own LSP keys still work (`grn`, `gra`, `grr`, `K`, `gO`).
 
 ## Rules this config follows
 
