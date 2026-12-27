@@ -5,11 +5,11 @@
 
 rust_cpu() { if [ "$CPU" = arm64 ]; then echo aarch64; else echo x86_64; fi; }
 
-# True when Neovim exists and is 0.12 or newer.
+# True when Neovim exists and is 0.13 or newer.
 nvim_ok() {
     has nvim || return 1
     set -- $(nvim --version | sed -n '1s/^NVIM v\([0-9]*\)\.\([0-9]*\).*/\1 \2/p')
-    [ "${1:-0}" -gt 0 ] || [ "${2:-0}" -ge 12 ]
+    [ "${1:-0}" -gt 0 ] || [ "${2:-0}" -ge 13 ]
 }
 
 describe() {
@@ -42,7 +42,6 @@ describe() {
         solc_select) echo 'solc-select, installs and switches Solidity compiler versions (via uv)' ;;
         semgrep) echo 'Semgrep, pattern-based code scanner for security bugs in many languages (via uv)' ;;
         bandit) echo 'Bandit, security linter for Python (via uv)' ;;
-        libgit2) echo "libgit2, the library the fugit2 plugin needs, from conda-forge via micromamba into $SHARE/libgit2 (no root)" ;;
         gcc_latest) echo "A current GCC with the full C++23 library, from conda-forge via micromamba, into $SHARE/gcc (about 1 GB); commands g++-latest and gcc-latest" ;;
         stylua) echo 'StyLua, the Lua formatter (release binary)' ;;
         go) echo "Go, the official release into $SHARE/go" ;;
@@ -70,7 +69,6 @@ installed() {
         foundry) has forge ;;
         solidity_language_server) has nomicfoundation-solidity-language-server ;;
         solc_select) has solc-select ;;
-        libgit2) ls "$CORE_SHARE"/libgit2/lib/libgit2.so* >/dev/null 2>&1 ;;
         rust) has rustc && has cargo && has rust-analyzer ;;
         typescript_language_server) has typescript-language-server ;;
         parser_*) [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/parser/${1#parser_}.so" ] ;; # Neovim's own data dir, not the tools folder
@@ -89,7 +87,7 @@ missing() {
 # (everything sh/env.sh installs). Neovim's parsers are built by Neovim itself.
 dest_for() {
     case $1 in
-        nvim | zk | rg | fd | lazygit | tree_sitter | uv | libgit2 | opencode | parser_*) echo core ;;
+        nvim | zk | rg | fd | lazygit | tree_sitter | uv | opencode | parser_*) echo core ;;
         *) echo lang ;;
     esac
 }
@@ -116,7 +114,7 @@ install_nvim() {
         macos-x86_64) asset=nvim-macos-x86_64 ;;
         macos-arm64) asset=nvim-macos-arm64 ;;
     esac
-    # The latest stable release. NVIM_VERSION=v0.12.0 picks a specific one.
+    # The latest stable release. NVIM_VERSION=v0.13.0 picks a specific one.
     # Updating an existing install is a separate step: sh/nvim.sh.
     if [ "${NVIM_VERSION:-latest}" = latest ]; then
         url="https://github.com/neovim/neovim/releases/latest/download/$asset.tar.gz"
@@ -188,12 +186,6 @@ install_gcc_latest() {
         chmod +x "$BIN/${pair%%:*}"
     done
     has g++-latest && g++-latest --version | head -n 1
-}
-
-# libgit2 for the fugit2 plugin (core folder). Neovim loads it by path; see lua/plugins/fugit2.lua.
-install_libgit2() {
-    micromamba_env "$SHARE/libgit2" libgit2 || return 1
-    ls "$SHARE"/libgit2/lib/libgit2.so* >/dev/null 2>&1 || { warn "libgit2.so not found in $SHARE/libgit2/lib"; return 1; }
 }
 
 install_clangd() {

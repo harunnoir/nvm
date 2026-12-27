@@ -12,7 +12,7 @@ FAILED=0
 
 say '1/3  Neovim starts and every plugin file loads'
 if ! nvim_ok; then
-    warn 'Neovim 0.12+ is required; run sh/install.sh'
+    warn 'Neovim 0.13+ is required; run sh/install.sh'
     exit 1
 fi
 # NVIM_INSTALL stops the first fetch from waiting for a keypress (CI has no keyboard).

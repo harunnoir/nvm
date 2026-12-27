@@ -12,7 +12,7 @@ parse_flags "$@"
 
 latest=$(curl -fsSIL -o /dev/null -w '%{url_effective}' https://github.com/neovim/neovim/releases/latest 2>/dev/null |
     sed -n 's#.*/releases/tag/##p')
-# The page redirects to a tag like v0.12.1.
+# The page redirects to the current stable release tag.
 case $latest in v[0-9]*) ;; *) die 'could not find the latest release (offline?)' ;; esac
 
 current=''

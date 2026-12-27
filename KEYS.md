@@ -6,7 +6,7 @@ Compiled by reading the keymaps in the source, so a new key may be missing here;
 `gra` code action, `grr` references, `gri` implementation, `gO` symbols, `K` hover.
 
 Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<leader>4` 42,
-`<leader>9` ai, `<leader>tm` markdown, `<leader>gf/gG/gd/gD/gv` git-ui.
+`<leader>9` ai and `<leader>tm` markdown. Git keys are always available.
 
 ## `<leader>a` Whole buffer
 
@@ -54,11 +54,6 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 
 | Key | Mode | Does | Defined in |
 |---|---|---|---|
-| `<leader>gd` | n | Open the diff view | `lua/plugins/diffview.lua` |
-| `<leader>gD` | n | History of this file | `lua/plugins/diffview.lua` |
-| `<leader>gv` | n | Close the diff view | `lua/plugins/diffview.lua` |
-| `<leader>gf` | n | Fugit2 git UI | `lua/plugins/fugit2.lua` |
-| `<leader>gG` | n | Fugit2 graph | `lua/plugins/fugit2.lua` |
 | `<leader>gh` | n | Preview hunk | `lua/plugins/git.lua` |
 | `<leader>ga` | n/x | Stage or unstage hunk | `lua/plugins/git.lua` |
 | `<leader>gr` | n/x | Reset hunk | `lua/plugins/git.lua` |

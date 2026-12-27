@@ -12,7 +12,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 
 SUMMARY='env.sh status|enable|disable|prepare|install [NAME...]'
 FEATURES_FILE=$STATE/features
-NAMES='python rust go web c 42 lua shell solidity security ai git-ui markdown notes beancount'
+NAMES='python rust go web c 42 lua shell solidity security ai markdown notes beancount'
 
 # Needed by the editor itself, then helpers that only add convenience.
 ESSENTIAL='rg fd'
@@ -32,7 +32,6 @@ tools_for() {
         solidity) echo 'node uv foundry solidity_language_server slither solc_select parser_solidity' ;;
         security) echo 'uv semgrep bandit' ;;
         ai) echo 'opencode' ;;
-        git-ui) echo 'libgit2' ;;
         notes) echo 'zk' ;;
         markdown | beancount) echo '' ;; # plugins only
     esac
@@ -66,7 +65,7 @@ install_tools() {
 # fetch_plugins NAME... -- let Neovim download the plugins (and blink's matcher).
 fetch_plugins() {
     [ "$DRY_RUN" = 1 ] && { say 'Would let Neovim download the plugins for these features.'; return 0; }
-    nvim_ok || { warn 'Neovim 0.12+ is needed to fetch plugins: run sh/install.sh'; return 1; }
+    nvim_ok || { warn 'Neovim 0.13+ is needed to fetch plugins: run sh/install.sh'; return 1; }
     say 'Fetching plugins...'
     NVIM_INSTALL=1 NVIM_FEATURES="$*" nvim --headless \
         "+lua vim.cmd(vim.g.config_plugin_errors and 'cquit' or 'qall')"

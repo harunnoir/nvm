@@ -1,6 +1,6 @@
 # nvim
 
-A small Neovim 0.12+ config. One file per feature, plain tables, nothing generated.
+A small Neovim 0.13+ config. One file per feature, plain tables, nothing generated.
 Neovim's own `vim.pack` fetches plugins and pins them in `nvim-pack-lock.json`.
 
 ## New machine in three commands
@@ -40,7 +40,6 @@ a change. `-n` shows the plan only; `-y` does not ask. `sudo` is never used.
 | `solidity` | Foundry, language server, Slither, solc-select |
 | `security` | Semgrep, Bandit |
 | `ai` | 99 and opencode (needs a network to use) |
-| `git-ui` | fugit2 (with libgit2) and diffview. Lazygit and Git signs are always on |
 | `markdown` | rendered headings, tables and checkboxes |
 | `notes` | zk and punchlist |
 | `beancount` | plain-text accounting |
@@ -112,8 +111,8 @@ plugin that does it, so you can swap the plugin and keep the file.
 
 ## Staying stable
 
-- **Neovim:** new installs take the latest stable release; updating is your call (`sh/nvim.sh`).
-  CI tests the version named in `.github/workflows/check.yml`.
+- **Neovim:** the config requires 0.13 or newer. New installs take the latest stable release;
+  updating an existing install is your call (`sh/nvim.sh`). CI checks the minimum supported version.
 - **Plugins are pinned** by `nvim-pack-lock.json`, and nothing updates by itself.
 - **Before updating plugins, commit.** If an update breaks something, restore the lockfile with
   `git checkout nvim-pack-lock.json` and check `:help vim.pack.update()` for how to return to
@@ -196,11 +195,11 @@ with them find their own newer libstdc++ through an rpath the commands add.
 A tool that is not installed just switches its part off; `sh/env.sh status` lists what is missing.
 A project's own `.clang-format` or `biome.json` always overrides the defaults here.
 
-## Git UI, AI and surround
+## Git, AI and surround
 
-- **fugit2** (feature `git-ui`; `<leader>gf`, `<leader>gG`) needs `libgit2`. `sh/env.sh` installs
-  it into your core folder through micromamba, no root, and the config points the plugin at that copy.
-  GPG signing support (GPGme) is not installed; nothing here needs it unless you sign commits with GPG.
+- **Git:** `<leader>gg` opens Lazygit for staging, commits, branches, history, stashes and more.
+  Gitsigns adds inline changes, hunk staging/reset and blame; `<leader>go` opens the current file or
+  selection in the repository browser. There is one full Git UI, and it is available by default.
 - **99** (feature `ai`, `<leader>9`): `sh/env.sh enable ai` installs `opencode`, then `:AiLogin` signs in (pick GitHub Copilot).
   The first `<leader>9s` asks which model to use; `:AiModel` changes it later. `s` search, `v` (visual)
   rewrites the selection, `o` open, `x` stop, `l` logs. 99 writes into `tmp/`, which is ignored globally.

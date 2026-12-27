@@ -6,7 +6,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/lib.sh"
 . "$HERE/tools.sh"
 
-SUMMARY='Install Neovim 0.12+, the config and its core tools into your tools folder.'
+SUMMARY='Install the latest stable Neovim, the config and its core tools into your tools folder.'
 parse_flags "$@"
 
 say '1/5  System requirements (I only check these: they need your package manager)'
@@ -26,7 +26,7 @@ say '2/5  Tools'
 choose "$(missing nvim rg fd tree_sitter lazygit)"
 install_chosen
 if ! nvim_ok; then
-    warn 'Neovim 0.12 or newer is not installed.'
+    warn 'Neovim 0.13 or newer is not installed.'
     say '  Install it yourself (https://github.com/neovim/neovim/blob/master/INSTALL.md)'
     say '  or run this script again and answer yes when it offers Neovim.'
     [ "$DRY_RUN" = 1 ] || exit 1

@@ -26,9 +26,6 @@ end
 core = (core and core ~= '') and core or nil
 lang = (lang and lang ~= '') and lang or core
 
--- Other files use this to find libraries the installers put there (see lua/plugins/fugit2.lua).
-vim.g.tools_core = core or (home .. '/.local')
-
 -- Last in the list is first on PATH, so the chosen folders win over the defaults.
 if core and core ~= home .. '/.local' then
     table.insert(dirs, core .. '/bin')
@@ -98,8 +95,8 @@ opt.splitbelow = true
 opt.splitright = true
 opt.splitkeep = 'screen'
 
--- Show invisible characters.
-opt.list = true
+-- Invisible characters stay hidden until toggled with <leader>tl.
+opt.list = false
 opt.listchars = { space = '·', eol = '⤶', tab = '→ ', nbsp = '␣', extends = '›' } -- ↲ ⤶ ↵ ↴ → » ⇢ ⇥
 opt.fillchars = {
     eob = '~',
