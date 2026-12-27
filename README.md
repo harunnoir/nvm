@@ -110,6 +110,11 @@ README that says what the folder is for.
 Naming rule: a file is named for the job it does (`files.lua`, `format.lua`, `ai.lua`), not for the
 plugin that does it, so you can swap the plugin and keep the file.
 
+## Design and maintenance
+
+- [PHILOSOPHY.md](PHILOSOPHY.md) defines the design principles and Unix-style tradeoffs.
+- [AGENTS.md](AGENTS.md) tells automated and AI-assisted contributors how to edit, test, and commit safely.
+
 ## Staying stable
 
 - **Neovim:** the config requires 0.13 or newer. New installs take the latest stable release;
