@@ -58,8 +58,8 @@ return {
             default_map = false,
             -- The header follows the filename, so renaming a file fixes it.
             auto_update = true,
-            user = 'abait-el',
-            mail = 'abait-el@student.1337.ma',
+            user = vim.env.USER or vim.env.USERNAME,
+            mail = vim.env.USER .. '@student.1337.ma',
         })
 
         vim.api.nvim_create_user_command('Format42', format42, { desc = 'Format the file to the 42 norm' })
