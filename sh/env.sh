@@ -21,11 +21,11 @@ HELPERS='tree_sitter'
 # One line per feature: the whole definition of what it installs.
 tools_for() {
     case $1 in
-        python) echo 'uv basedpyright flake8 autopep8 docformatter ipython ptpython parser_python' ;;
-        rust) echo 'rust parser_rust parser_toml' ;;
-        go) echo 'go gopls gofumpt parser_go parser_gomod' ;;
-        web) echo 'node typescript_language_server vscode_langservers biome parser_javascript parser_typescript parser_tsx parser_json parser_html parser_css' ;;
-        c) echo 'uv clangd clang_format parser_cpp parser_make' ;;
+        python) echo 'uv basedpyright flake8 autopep8 docformatter ipython ptpython' ;;
+        rust) echo 'rust' ;;
+        go) echo 'go gopls gofumpt' ;;
+        web) echo 'node typescript_language_server vscode_langservers biome' ;;
+        c) echo 'uv clangd clang_format' ;;
         42) echo 'uv norminette c_formatter_42' ;;
         lua) echo 'stylua' ;;
         shell) echo 'node shellcheck shfmt bash_language_server parser_bash' ;;
@@ -54,10 +54,14 @@ wanted() {
     unique $list
 }
 
-# install_tools TOOL... -- show the missing ones, ask, install. Parsers need the CLI.
+# install_tools TOOL... -- show the missing tools, ask, install.
+# Parsers are managed by Neovim/nvim-treesitter and are never feature prompts.
 install_tools() {
-    list=$(missing "$@")
-    case " $list " in *' parser_'*) list=$(unique $(missing tree_sitter) $list) ;; esac
+    list=''
+    for tool in $(missing "$@"); do
+        case $tool in parser_* | tree_sitter) ;; *) list="$list $tool" ;; esac
+    done
+    list=$(unique $list)
     choose "$list"
     install_chosen
 }
