@@ -17,7 +17,7 @@ describe() {
         nvim) echo "Neovim ${NVIM_VERSION:-latest stable}, official release into $SHARE/neovim" ;;
         rg) echo "ripgrep, the search behind the picker (release binary into $BIN)" ;;
         fd) echo 'fd, the file finder behind the picker (release binary)' ;;
-        lazygit) echo 'lazygit, git UI inside Neovim (release binary, optional)' ;;
+        lazygit) echo 'lazygit, optional standalone Git UI (release binary)' ;;
         zk) echo 'zk, the plain-text note tool behind the notes feature (release binary)' ;;
         vscode_langservers) echo 'HTML and CSS language servers (via npm)' ;;
         tree_sitter) echo 'tree-sitter CLI, builds syntax parsers (release binary)' ;;

@@ -23,8 +23,18 @@ else
 fi
 
 say '2/5  Tools'
-choose "$(missing nvim rg fd tree_sitter lazygit)"
+choose "$(missing nvim rg fd tree_sitter)"
 install_chosen
+if ! installed lazygit; then
+    if [ "$DRY_RUN" = 1 ]; then
+        say '  would ask whether to install optional LazyGit'
+    elif ask 'Install optional LazyGit for Git workflows outside Neovim?'; then
+        CHOSEN=lazygit
+        install_chosen
+    else
+        say '  skipped optional LazyGit'
+    fi
+fi
 if ! nvim_ok; then
     warn 'Neovim 0.13 or newer is not installed.'
     say '  Install it yourself (https://github.com/neovim/neovim/blob/master/INSTALL.md)'

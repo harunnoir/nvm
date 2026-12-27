@@ -55,14 +55,7 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 | Key | Mode | Does | Defined in |
 |---|---|---|---|
 | `<leader>gh` | n | Preview hunk | `lua/plugins/git.lua` |
-| `<leader>ga` | n/x | Stage or unstage hunk | `lua/plugins/git.lua` |
-| `<leader>gr` | n/x | Reset hunk | `lua/plugins/git.lua` |
 | `<leader>gB` | n | Blame line | `lua/plugins/git.lua` |
-| `<leader>gg` | n | Lazygit | `lua/plugins/picker.lua` |
-| `<leader>go` | n/x | Open in the browser | `lua/plugins/picker.lua` |
-| `<leader>gl` | n | Git log | `lua/plugins/picker.lua` |
-| `<leader>gs` | n | Git status | `lua/plugins/picker.lua` |
-| `<leader>gb` | n | Git branches | `lua/plugins/picker.lua` |
 
 ## `<leader>p` Python
 

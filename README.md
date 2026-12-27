@@ -64,7 +64,7 @@ each and waits; Enter keeps it, or type another full path (`~` works):
     Neovim and its helpers [/home/you/.local]:
     Language tools (servers, formatters, compilers) [/home/you/.local]:
 
-- **Neovim and its helpers**: Neovim, ripgrep, fd, lazygit, tree-sitter, uv (`sh/install.sh`).
+- **Neovim and its helpers**: Neovim, ripgrep, fd, tree-sitter, uv; LazyGit is an optional standalone install (`sh/install.sh`).
 - **Language tools**: everything `sh/env.sh` installs (clangd, Go, Rust, Node, the formatters, linters).
   The second answer defaults to the first, so Enter twice keeps one folder.
 
@@ -197,9 +197,10 @@ A project's own `.clang-format` or `biome.json` always overrides the defaults he
 
 ## Git, AI and surround
 
-- **Git:** `<leader>gg` opens Lazygit for staging, commits, branches, history, stashes and more.
-  Gitsigns adds inline changes, hunk staging/reset and blame; `<leader>go` opens the current file or
-  selection in the repository browser. There is one full Git UI, and it is available by default.
+- **Git:** Lazygit is the optional standalone Git UI; `sh/install.sh` asks whether to install it.
+  Run `lazygit` from a shell for staging, commits, branches, history, stashes and more. Neovim only
+  shows inline changes and offers hunk navigation/preview (`[h`, `]h`, `<leader>gh`) and blame
+  (`<leader>gB`); it does not launch Lazygit or provide Git workflow commands.
 - **99** (feature `ai`, `<leader>9`): `sh/env.sh enable ai` installs `opencode`, then `:AiLogin` signs in (pick GitHub Copilot).
   The first `<leader>9s` asks which model to use; `:AiModel` changes it later. `s` search, `v` (visual)
   rewrites the selection, `o` open, `x` stop, `l` logs. 99 writes into `tmp/`, which is ignored globally.

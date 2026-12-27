@@ -1,4 +1,4 @@
--- Snacks: the fuzzy picker, lazygit, terminals, notifications.
+-- Snacks: the fuzzy picker, terminals, notifications.
 -- Only the pieces used are switched on; Snacks has many more.
 return {
     'folke/snacks.nvim',
@@ -9,10 +9,7 @@ return {
             input = { enabled = true },
             notifier = { enabled = true, timeout = 2500 },
             bufdelete = { enabled = true },
-            -- Layouts live in config/terminal.lua. A position set here would also move lazygit.
             terminal = { enabled = true },
-            lazygit = { enabled = true },
-            gitbrowse = { enabled = true },
             statuscolumn = {
                 enabled = true,
 
@@ -86,23 +83,6 @@ return {
         map('n', '<leader>bo', function()
             Snacks.bufdelete.other()
         end, 'Delete other buffers')
-
-        -- Git.
-        map('n', '<leader>gg', function()
-            Snacks.lazygit()
-        end, 'Lazygit')
-        map({ 'n', 'x' }, '<leader>go', function()
-            Snacks.gitbrowse()
-        end, 'Open in the browser')
-        map('n', '<leader>gl', function()
-            Snacks.picker.git_log()
-        end, 'Git log')
-        map('n', '<leader>gs', function()
-            Snacks.picker.git_status()
-        end, 'Git status')
-        map('n', '<leader>gb', function()
-            Snacks.picker.git_branches()
-        end, 'Git branches')
 
         -- Problems.
         map('n', '<leader>qq', function()

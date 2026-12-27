@@ -16,7 +16,7 @@ NAMES='python rust go web c 42 lua shell solidity security ai markdown notes bea
 
 # Needed by the editor itself, then helpers that only add convenience.
 ESSENTIAL='rg fd'
-HELPERS='tree_sitter lazygit'
+HELPERS='tree_sitter'
 
 # One line per feature: the whole definition of what it installs.
 tools_for() {

@@ -1,4 +1,4 @@
--- Git in the buffer: signs in the gutter and hunk actions. Lazygit is in picker.lua.
+-- Read-only Git context in the buffer: signs, hunk navigation/previews and blame.
 return {
     'lewis6991/gitsigns.nvim',
     config = function()
@@ -31,9 +31,6 @@ return {
                     end
                 end, 'Previous hunk')
                 map('n', '<leader>gh', gs.preview_hunk, 'Preview hunk')
-                -- stage_hunk toggles: run it on a staged hunk to unstage it.
-                map({ 'n', 'x' }, '<leader>ga', gs.stage_hunk, 'Stage or unstage hunk')
-                map({ 'n', 'x' }, '<leader>gr', gs.reset_hunk, 'Reset hunk')
                 map('n', '<leader>gB', gs.blame_line, 'Blame line')
             end,
         })
