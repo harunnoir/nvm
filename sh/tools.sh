@@ -74,8 +74,10 @@ installed() {
         rust) has rustc && has cargo && has rust-analyzer ;;
         typescript_language_server) has typescript-language-server ;;
         parser_*)
-            nvim_ok || return 1
-            NVIM_INSTALL=1 nvim --headless "+lua local found=false; for _, name in ipairs(require('nvim-treesitter').get_installed()) do if name == '${1#parser_}' then found=true end end; vim.cmd(found and 'qa' or 'cquit')" +qa >/dev/null 2>&1
+            # nvim-treesitter stores compiled parsers in the standard parser runtime
+            # directory. Detect the file directly so status/check never starts Neovim
+            # and cannot hang while loading plugins.
+            [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/parser/${1#parser_}.so" ]
             ;;
         *) has "$1" ;;
     esac
