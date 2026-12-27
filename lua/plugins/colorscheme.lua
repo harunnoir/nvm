@@ -1,9 +1,8 @@
+
 -- Colorschemes: limei (default), gruvbox-material and farout.
---   <leader>tt        next theme
---   :Theme <name>     pick one
+-- Use Snacks' built-in colorscheme picker with <leader>uc (UI: colorscheme).
 -- The choice is remembered. More are in extra/colorschemes.lua.
 -- limei follows its stable/v1.3 branch, so it only changes when you change this line.
-local themes = { 'limei', 'gruvbox-material', 'farout' }
 local saved = vim.fn.stdpath('state') .. '/theme'
 
 local function apply(name)
@@ -12,13 +11,6 @@ local function apply(name)
         vim.notify('Theme ' .. name .. ': ' .. err, vim.log.levels.ERROR)
     end
     return ok
-end
-
-local function choose(name)
-    if apply(name) then
-        vim.fn.mkdir(vim.fs.dirname(saved), 'p')
-        vim.fn.writefile({ name }, saved)
-    end
 end
 
 return {
@@ -116,24 +108,17 @@ return {
             },
         })
 
-        vim.api.nvim_create_user_command('Theme', function(opts)
-            choose(opts.args)
-        end, {
-            nargs = 1,
-            complete = function()
-                return themes
+        vim.api.nvim_create_autocmd('ColorScheme', {
+            callback = function()
+                vim.fn.mkdir(vim.fs.dirname(saved), 'p')
+                vim.fn.writefile({ vim.g.colors_name }, saved)
             end,
-            desc = 'Switch colorscheme and remember it',
+            desc = 'Remember the selected colorscheme',
         })
-        vim.keymap.set('n', '<leader>tt', function()
-            local at = 0
-            for i, name in ipairs(themes) do
-                if name == vim.g.colors_name then
-                    at = i
-                end
-            end
-            choose(themes[at % #themes + 1])
-        end, { desc = 'Next theme' })
+
+        vim.api.nvim_create_user_command('Theme', function()
+            Snacks.picker.colorschemes()
+        end, { desc = 'UI: Choose colorscheme' })
 
         local name = vim.uv.fs_stat(saved) and vim.fn.readfile(saved)[1]
         if not (name and apply(name)) then
