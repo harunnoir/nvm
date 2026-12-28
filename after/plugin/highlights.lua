@@ -67,11 +67,50 @@ local function gruvbox_material()
     end
 end
 
+local function grvmt()
+    local c = require('grvmt').colors()
+
+    api.nvim_set_hl(0, '@function.macro.bang', { fg = c.yellow })
+    api.nvim_set_hl(0, '@string.interpolation', { fg = c.aqua })
+
+    -- types
+    for _, group in ipairs({
+        'Type',
+        'Structure',
+        'Typedef',
+        '@type.builtin',
+        '@lsp.type.builtinType',
+    }) do
+        api.nvim_set_hl(0, group, { fg = c.aqua, italic = true })
+    end
+
+    -- blue: all functions and methods
+    for _, group in ipairs({
+        '@function',
+        '@function.call',
+        '@function.method',
+        '@function.method.call',
+        '@function.builtin',
+        '@function.macro',
+        '@method',
+        '@lsp.type.function',
+        '@lsp.type.method',
+    }) do
+        api.nvim_set_hl(0, group, { fg = c.blue })
+    end
+
+    -- quieter self / cls
+    api.nvim_set_hl(0, '@variable.builtin', { fg = c.fg, italic = true })
+    api.nvim_set_hl(0, '@lsp.type.selfParameter', { link = '@variable.builtin' })
+end
+
 local function apply_highlights()
     local colorscheme = vim.g.colors_name
 
     if colorscheme == 'gruvbox-material' then
         gruvbox_material()
+    elseif colorscheme == 'grvmt' then
+        grvmt()
     end
 end
 

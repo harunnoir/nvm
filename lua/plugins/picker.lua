@@ -72,6 +72,21 @@ return {
         map('n', '<leader>ft', function()
             Snacks.picker.grep({ search = 'TODO|FIXME|HACK' })
         end, 'TODO comments')
+        if vim.fn.executable('zoxide') == 1 then
+            map('n', '<leader>fz', function()
+                Snacks.picker.zoxide({
+                    title = 'Zoxide directories',
+                    confirm = function(picker, item)
+                        picker:close()
+                        if not item or not item.file then
+                            return
+                        end
+                        vim.fn.chdir(item.file)
+                        require('oil').open(item.file)
+                    end,
+                })
+            end, 'Zoxide directories')
+        end
 
         -- Buffers.
         map('n', '<leader>bb', function()

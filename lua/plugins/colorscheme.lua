@@ -29,46 +29,7 @@ return {
         vim.g.gruvbox_material_diagnostic_virtual_text = 'colored'
         vim.g.gruvbox_material_better_performance = 1
 
-        require('grvmt').setup({
-            contrast = 'soft',
-
-            on_highlights = function(hl, c)
-                hl['@function.macro.bang'] = { fg = c.yellow }
-                hl['@string.interpolation'] = { fg = c.aqua }
-
-                -- types
-                for _, group in ipairs({
-                    'Type',
-                    'Structure',
-                    'Typedef',
-                    '@type.builtin',
-                    '@lsp.type.builtinType',
-                }) do
-                    hl[group] = { fg = c.aqua, italic = true }
-                end
-
-                -- blue: all functions and methods
-                for _, group in ipairs({
-                    '@function',
-                    '@function.call',
-                    '@function.method',
-                    '@function.method.call',
-                    '@function.builtin',
-                    '@function.macro',
-                    '@method',
-                    '@lsp.type.function',
-                    '@lsp.type.method',
-                }) do
-                    hl[group] = { fg = c.blue }
-                end
-
-                -- quieter self / cls
-                hl['@variable.builtin'] = { fg = c.fg, italic = true }
-                hl['@lsp.type.selfParameter'] = {
-                    link = '@variable.builtin',
-                }
-            end,
-        })
+        require('grvmt').setup({ contrast = 'soft' })
 
         require('limei').setup({
             palette = {

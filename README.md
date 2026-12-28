@@ -205,7 +205,7 @@ with them find their own newer libstdc++ through an rpath the commands add.
 A tool that is not installed just switches its part off; `sh/env.sh status` lists what is missing.
 A project's own `.clang-format` or `biome.json` always overrides the defaults here.
 
-## Git, AI and surround
+## Git, AI, surround and align
 
 - **Git:** Lazygit is the optional standalone Git UI; `sh/install.sh` asks whether to install it.
   Run `lazygit` from a shell for staging, commits, branches, history, stashes and more. Gitsigns
@@ -220,6 +220,10 @@ A project's own `.clang-format` or `biome.json` always overrides the defaults he
 - **Surround** (mini.surround): `ysiw"` wraps a word, `yss)` the line, `ds"` deletes the quotes,
   `cs"'` changes them. In visual mode use `gs"`. `ys` is not mapped in visual mode on purpose: it used
   to make every visual `y` (yank) wait for a second key.
+- **Align** (mini.align): `ga` aligns a motion or selection, `gA` shows a live preview; for example
+  `vipga=` aligns the paragraph around `=`.
+- **Zoxide** (optional): `<leader>fz` opens a zoxide directory picker; choosing a directory changes
+  Neovim's working directory and opens Oil there. Without `zoxide` on `PATH` the key is not created.
 
 ## tmux
 

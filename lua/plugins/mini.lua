@@ -35,6 +35,9 @@ return {
             desc = 'Surround selection',
         })
 
+        -- Interactive alignment: ga / gA in Normal and Visual mode (gA previews).
+        require('mini.align').setup()
+
         -- File and LSP-kind glyphs for oil, snacks and completion.
         local icons = require('mini.icons')
         icons.setup()

@@ -49,6 +49,7 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 | `<leader>fk` | n | Keymaps | `lua/plugins/picker.lua` |
 | `<leader>fc` | n | Config files | `lua/plugins/picker.lua` |
 | `<leader>ft` | n | TODO comments | `lua/plugins/picker.lua` |
+| `<leader>fz` | n | Zoxide directory: cd and open Oil (needs zoxide) | `lua/plugins/picker.lua` |
 
 ## `<leader>g` Git
 
@@ -184,6 +185,8 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 | `[h` | n | Previous hunk | `lua/plugins/git.lua` |
 | `yss` | n | Surround the line | `lua/plugins/mini.lua` |
 | `gs` | x | Surround selection | `lua/plugins/mini.lua` |
+| `ga` | n/x | Align text | `lua/plugins/mini.lua` |
+| `gA` | n/x | Align text with preview | `lua/plugins/mini.lua` |
 | `<C-h>` `<C-j>` `<C-k>` `<C-l>` | n/t | Focus left / down / up / right (splits and tmux panes) | `lua/plugins/tmux.lua` |
 | `<A-l>` | t | Clear the terminal screen | `lua/plugins/tmux.lua` |
 | `<C-j>` `<C-k>` | i/c, menu open | Next / previous completion | `lua/plugins/completion.lua` |
