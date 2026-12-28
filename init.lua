@@ -10,6 +10,7 @@ end
 require('config.options')
 require('config.autocmds')
 require('config.plugins') -- installs and loads every file in lua/plugins/
+require('config.pack') -- pack plugin manager commands
 require('config.lsp')
 require('config.keymaps') -- last, so it wins any conflict
 require('config.neovide')
