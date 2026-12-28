@@ -250,7 +250,7 @@ In a Neovim terminal, `fzf`, `lazygit` and a nested `nvim` receive these keys th
 
 ## Themes
 
-limei (default), gruvbox-material and farout. `:Theme` opens the picker, `:Theme <name>` picks one
+limei (default), grvmt, gruvbox-material and farout. `:Theme` opens the picker, `:Theme <name>` picks one
 directly, and the choice is remembered.
 
 ## Keys

@@ -1,4 +1,4 @@
--- Colorschemes: limei (default), gruvbox-material and farout.
+-- Colorschemes: limei (default), grvmt, gruvbox-material and farout.
 --   :Theme          choose one in the Snacks picker
 --   :Theme <name>   pick one directly
 -- The choice is remembered. More are in extra/colorschemes.lua.
@@ -15,6 +15,7 @@ end
 
 return {
     'sainnhe/gruvbox-material',
+    'harunnoir/grvmt',
     'harunnoir/90s.nvim',
     { src = 'harunnoir/limei.nvim', version = 'stable/v1.3' },
     config = function()
@@ -27,6 +28,47 @@ return {
         vim.g.gruvbox_material_diagnostic_text_highlight = 1
         vim.g.gruvbox_material_diagnostic_virtual_text = 'colored'
         vim.g.gruvbox_material_better_performance = 1
+
+        require('grvmt').setup({
+            contrast = 'soft',
+
+            on_highlights = function(hl, c)
+                hl['@function.macro.bang'] = { fg = c.yellow }
+                hl['@string.interpolation'] = { fg = c.aqua }
+
+                -- types
+                for _, group in ipairs({
+                    'Type',
+                    'Structure',
+                    'Typedef',
+                    '@type.builtin',
+                    '@lsp.type.builtinType',
+                }) do
+                    hl[group] = { fg = c.aqua, italic = true }
+                end
+
+                -- blue: all functions and methods
+                for _, group in ipairs({
+                    '@function',
+                    '@function.call',
+                    '@function.method',
+                    '@function.method.call',
+                    '@function.builtin',
+                    '@function.macro',
+                    '@method',
+                    '@lsp.type.function',
+                    '@lsp.type.method',
+                }) do
+                    hl[group] = { fg = c.blue }
+                end
+
+                -- quieter self / cls
+                hl['@variable.builtin'] = { fg = c.fg, italic = true }
+                hl['@lsp.type.selfParameter'] = {
+                    link = '@variable.builtin',
+                }
+            end,
+        })
 
         require('limei').setup({
             palette = {
@@ -114,6 +156,17 @@ return {
 
                 FoldColumn = { fg = '#5f5a55', bg = 'NONE' },
             },
+        })
+
+        -- A light scheme (like paper) changes 'background' globally; restore the
+        -- dark variant before loading our dark themes.
+        vim.api.nvim_create_autocmd('ColorSchemePre', {
+            callback = function(args)
+                if vim.tbl_contains({ 'limei', 'grvmt', 'gruvbox-material', 'farout' }, args.match) then
+                    vim.o.background = 'dark'
+                end
+            end,
+            desc = 'Use dark background for dark themes',
         })
 
         vim.api.nvim_create_autocmd('ColorScheme', {
