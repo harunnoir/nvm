@@ -18,7 +18,7 @@ local api = vim.api
 local M = {}
 
 function M.setup()
-    local layout = 'horizontal'
+    local layout = 'tab'
     local terminal
     local terminal_tab
     local return_tab

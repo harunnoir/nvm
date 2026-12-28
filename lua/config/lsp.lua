@@ -29,9 +29,8 @@ local severity = vim.diagnostic.severity
 vim.diagnostic.config({
     severity_sort = true,
     underline = true,
-    -- Short notes on every line except the one you're on.
-    virtual_text = { current_line = false, spacing = 4, prefix = '●' },
-    -- Full messages under the current line.
+    -- Full messages as virtual lines under the current line; no inline text.
+    virtual_text = false,
     virtual_lines = { current_line = true },
     float = { border = 'rounded', source = true },
     signs = {

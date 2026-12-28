@@ -58,18 +58,6 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 | `<leader>gh` | n | Preview hunk | `lua/plugins/git.lua` |
 | `<leader>gB` | n | Blame line | `lua/plugins/git.lua` |
 
-## `<leader>h` Harpoon
-
-| Key | Mode | Does | Defined in |
-|---|---|---|---|
-| `<leader>ha` | n | Add current file | `lua/plugins/harpoon.lua` |
-| `<leader>hm` | n | Toggle quick menu | `lua/plugins/harpoon.lua` |
-| `<leader>hr` | n | Remove current file | `lua/plugins/harpoon.lua` |
-| `<leader>hc` | n | Clear the list | `lua/plugins/harpoon.lua` |
-| `<leader>hn` | n | Next marked file | `lua/plugins/harpoon.lua` |
-| `<leader>hp` | n | Previous marked file | `lua/plugins/harpoon.lua` |
-| `<leader>h1` … `<leader>h4` | n | Jump to marked file 1–4 | `lua/plugins/harpoon.lua` |
-
 ## `<leader>p` Python
 
 | Key | Mode | Does | Defined in |

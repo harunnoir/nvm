@@ -263,7 +263,7 @@ directly, and the choice is remembered.
 ## Keys
 
 `<Space>` is the leader; pause after it for the list. Groups: `a` whole buffer,
-`b` buffers, `c` code, `f` find, `g` git, `h` harpoon, `p` python (uv), `q` problems, `r` run (selection or
+`b` buffers, `c` code, `f` find, `g` git, `h` `p` python (uv), `q` problems, `r` run (selection or
 buffer), `s` save (`<C-s>` saves too, in any mode), `t` toggles, `u` undo, `w` windows, `x` terminal, `4` 42 school, `9` AI (99). `<leader>ta` switches diagnostics and
 completion off and on together; `<leader>ti` shows inferred types inline. Every key is listed in
 `KEYS.md`. Neovim's own LSP keys still work (`grn`, `gra`, `grr`, `K`, `gO`).
