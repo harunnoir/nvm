@@ -75,6 +75,7 @@ return {
                 { mode = 'n', keys = '<Leader>c', desc = '+code' },
                 { mode = 'n', keys = '<Leader>f', desc = '+find/files' },
                 { mode = 'n', keys = '<Leader>g', desc = '+git' },
+                { mode = 'n', keys = '<Leader>h', desc = '+finlfile' },
                 { mode = 'n', keys = '<Leader>m', desc = '+marks' },
                 { mode = 'n', keys = '<Leader>q', desc = '+problems' },
                 { mode = 'n', keys = '<Leader>t', desc = '+toggles' },

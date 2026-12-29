@@ -62,12 +62,12 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 
 | Key | Mode | Does | Defined in |
 |---|---|---|---|
+| `<C-e>` / `<leader>he` | n | Open the finlfile quick menu | `lua/plugins/finlfile.lua` |
+| `<C-n>` / `<leader>hn` | n | Next file in the list | `lua/plugins/finlfile.lua` |
+| `<C-p>` / `<leader>hp` | n | Previous file in the list | `lua/plugins/finlfile.lua` |
 | `<leader>ha` | n | Add or update the current file in the list | `lua/plugins/finlfile.lua` |
-| `<leader>hm` | n | Open the finlfile quick menu | `lua/plugins/finlfile.lua` |
 | `<leader>hr` | n | Remove the current file from the list | `lua/plugins/finlfile.lua` |
 | `<leader>hc` | n | Clear the list | `lua/plugins/finlfile.lua` |
-| `<leader>hn` | n | Next file in the list | `lua/plugins/finlfile.lua` |
-| `<leader>hp` | n | Previous file in the list | `lua/plugins/finlfile.lua` |
 | `<leader>h1`–`<leader>h4` | n | Jump to file 1–4 | `lua/plugins/finlfile.lua` |
 
 ## `<leader>m` Marks

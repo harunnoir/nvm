@@ -240,10 +240,12 @@ A project's own `.clang-format` or `biome.json` always overrides the defaults he
 - **Marks:** `<leader>ma` marks or updates the current file at the cursor, `<leader>m1`–`<leader>m9`
   jump to a mark, `<leader>mn`/`<leader>mp` cycle through marks, and `<leader>mc` clears them.
   Marks are saved in `~/.local/share/nvim/marks.json`.
-- **Finlfile:** harpoon-style file marks (finlfile.nvim). `<leader>ha` adds the current file at the
-  cursor, `<leader>hm` opens the quick menu (edit/reorder lines, `<CR>` jumps), `<leader>hn`/`<leader>hp`
-  cycle, `<leader>h1`–`<leader>h4` jump directly, `<leader>hr` removes the current file and `<leader>hc`
-  clears the list. Lists are saved per project directory under `~/.local/share/nvim/finlfile/`.
+- **Finlfile:** harpoon-style file marks (finlfile.nvim). Fast keys: `<C-e>` opens the quick menu
+  (edit/reorder lines, `<CR>` jumps) and `<C-n>`/`<C-p>` cycle next/previous. The `<leader>h` group
+  has everything: `<leader>ha` add the current file at the cursor, `<leader>hr` remove it,
+  `<leader>hc` clear, `<leader>he` menu, `<leader>hn`/`<leader>hp` next/previous, and
+  `<leader>h1`–`<leader>h4` jump to file 1–4. Lists are saved per project directory under
+  `~/.local/share/nvim/finlfile/`.
 
 ## tmux
 
