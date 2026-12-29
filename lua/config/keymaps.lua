@@ -1,5 +1,5 @@
 -- Keymaps that belong to no plugin. A plugin's own keys live in its file under
--- lua/plugins/. Groups: a all-buffer, b buffers, c code, f find, g git,
+-- lua/plugins/. Groups: a all-buffer, b buffers, c code, f find, g git, m marks,
 -- p python (uv), q problems, r run, s save, t toggles, w windows, x terminal,
 -- 4 42 school, 9 AI (99), u undo.
 local function map(modes, lhs, rhs, desc, extra)

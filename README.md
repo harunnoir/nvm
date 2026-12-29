@@ -25,7 +25,9 @@ Languages and extras are opt-in, one choice per machine:
     sh/env.sh install                  # install whatever the enabled features are missing
 
 Inside Neovim the same commands are `:Env`, `:Env enable rust`, and so on. Restart Neovim after
-a change. `-n` shows the plan only; `-y` does not ask. `sudo` is never used.
+a change. `-n` shows the plan only; `-y` does not ask. `sudo` is never used. Languages also
+build the Tree-sitter parsers they need automatically after the plugins are fetched; Neovim
+already bundles a few, such as Lua and Markdown.
 
 | Feature | Gives you |
 |---|---|
@@ -95,10 +97,10 @@ README that says what the folder is for.
     lua/plugins/           one file per feature; every file here is loaded
     lsp/                   one file per language server; on when its feature is on and it is installed
     after/ftplugin/        per-filetype indent and column settings (loaded last, so they win)
-    after/plugin/          small features that are not plugins (run, statusline, zen, pydoc)
+    after/plugin/          small features not in plugins (run, statusline, zen, pydoc, helptags, highlights)
     spell/                 your spelling dictionary
     extra/                 optional plugins, not loaded; move one into lua/plugins/
-    sh/                    installers: install.sh, update-tools.sh, env.sh, nvim.sh
+    sh/                    installers: install.sh, update-tools.sh, env.sh, nvim.sh, home.sh
     ftdetect/              teach Neovim a new file type (example: *.notes)
     indent/                indent rules for a filetype (example: notes)
     syntax/                regex highlighting for a filetype with no parser (example: notes)
@@ -152,7 +154,7 @@ Plugins never update by themselves, so nothing changes until you ask.
 Zig as an example:
 
 1. **`sh/tools.sh`**: a `describe` line and an `install_zls` function.
-2. **`sh/env.sh`**: add `zig` to `NAMES` and a `zig)` line in `tools_for`.
+2. **`sh/env.sh`**: add `zig` to `NAMES`, a `zig)` line in `tools_for`, and (if needed) in `parsers_for`.
 3. **`lsp/zls.lua`**: copy `lsp/gopls.lua`.
 4. **`lua/config/features.lua`**: `zig = { 'zls' }` in `M.servers`.
 5. If needed: `use('zig', ...)` in `lua/plugins/format.lua`, and `after/ftplugin/zig.lua`.
@@ -205,7 +207,7 @@ with them find their own newer libstdc++ through an rpath the commands add.
 A tool that is not installed just switches its part off; `sh/env.sh status` lists what is missing.
 A project's own `.clang-format` or `biome.json` always overrides the defaults here.
 
-## Git, AI, surround and align
+## Git, AI, marks, surround and align
 
 - **Git:** Lazygit is the optional standalone Git UI; `sh/install.sh` asks whether to install it.
   Run `lazygit` from a shell for staging, commits, branches, history, stashes and more. Gitsigns
@@ -224,9 +226,13 @@ A project's own `.clang-format` or `biome.json` always overrides the defaults he
   `vipga=` aligns the paragraph around `=`.
 - **Zoxide** (optional): `<leader>fz` opens a zoxide directory picker; choosing a directory changes
   Neovim's working directory and opens Oil there. Without `zoxide` on `PATH` the key is not created.
-- **Harpoon:** `<leader>ha` marks the current file, `<leader>h1`–`<leader>h4` jump to marks,
-  `<leader>hm` opens the quick menu, and `<leader>hn`/`<leader>hp` cycle through marks.
-  `<leader>hr` removes the current file and `<leader>hc` clears the list.
+- **Marks:** `<leader>ma` marks or updates the current file at the cursor, `<leader>m1`–`<leader>m9`
+  jump to a mark, `<leader>mn`/`<leader>mp` cycle through marks, and `<leader>mc` clears them.
+  Marks are saved in `~/.local/share/nvim/marks.json`.
+- **Finlfile:** harpoon-style file marks (finlfile.nvim). `<leader>ha` adds the current file at the
+  cursor, `<leader>hm` opens the quick menu (edit/reorder lines, `<CR>` jumps), `<leader>hn`/`<leader>hp`
+  cycle, `<leader>h1`–`<leader>h4` jump directly, `<leader>hr` removes the current file and `<leader>hc`
+  clears the list. Lists are saved per project directory under `~/.local/share/nvim/finlfile/`.
 
 ## tmux
 
@@ -263,7 +269,7 @@ directly, and the choice is remembered.
 ## Keys
 
 `<Space>` is the leader; pause after it for the list. Groups: `a` whole buffer,
-`b` buffers, `c` code, `f` find, `g` git, `h` `p` python (uv), `q` problems, `r` run (selection or
+`b` buffers, `c` code, `f` find, `g` git, `h` file marks, `m` marks, `p` python (uv), `q` problems, `r` run (selection or
 buffer), `s` save (`<C-s>` saves too, in any mode), `t` toggles, `u` undo, `w` windows, `x` terminal, `4` 42 school, `9` AI (99). `<leader>ta` switches diagnostics and
 completion off and on together; `<leader>ti` shows inferred types inline. Every key is listed in
 `KEYS.md`. Neovim's own LSP keys still work (`grn`, `gra`, `grr`, `K`, `gO`).

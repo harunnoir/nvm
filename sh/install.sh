@@ -23,7 +23,7 @@ else
 fi
 
 say '2/5  Tools'
-choose "$(missing nvim rg fd tree_sitter)"
+choose "$(missing nvim rg fd tree_sitter uv)"
 install_chosen
 for tool in lazygit tmux; do
     case $tool in
@@ -77,7 +77,14 @@ fi
 say '5/5  Optional features'
 say '  All off. Turn one on when you need it, for example: sh/env.sh enable python'
 
-if [ "$LANG_HOME" = "$TOOLS_HOME" ]; then dirs=$CORE_BIN; else dirs=$LANG_BIN:$CORE_BIN; fi
-say "Neovim finds its tools by itself. For your shell, add this to ~/.bashrc:"
-say "  export PATH=\"$dirs:\$PATH\""
+path_dirs=''
+add_path() {
+    case ":$path_dirs:" in *":$1:"*) ;; *) path_dirs=${path_dirs:+$path_dirs:}$1 ;; esac
+}
+add_path "$LANG_BIN"
+add_path "$GOPATH/bin"
+add_path "$CARGO_HOME/bin"
+add_path "$CORE_BIN"
+say "Neovim finds its tools by itself. To use them in your shell, add this to your shell profile (for example ~/.bashrc or ~/.zshrc):"
+say "  export PATH=\"$path_dirs:\$PATH\""
 say 'Done. sh/env.sh status shows features and missing tools.'

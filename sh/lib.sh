@@ -143,7 +143,7 @@ choose() {
     [ -n "$1" ] || { say '  nothing to install'; return 0; }
     confirm_home
     say 'Will install:'
-    for item in $1; do use_dest "$(dest_for "$item")"; say "  - $item: $(describe "$item")"; done
+    for item in $1; do use_dest "$(dest_for "$item")"; say "  - $(label "$item"): $(describe "$item")"; done
     use_dest core
     [ "$DRY_RUN" = 1 ] && { say '  (dry run: nothing is changed)'; return 0; }
     [ "$ASSUME_YES" = 1 ] && { CHOSEN=$1; return 0; }
@@ -152,7 +152,7 @@ choose() {
     read -r reply
     case $reply in
         a | A) CHOSEN=$1 ;;
-        o | O) for item in $1; do ask "  install $item?" && CHOSEN="$CHOSEN $item"; done ;;
+        o | O) for item in $1; do ask "  install $(label "$item")?" && CHOSEN="$CHOSEN $item"; done ;;
     esac
 }
 

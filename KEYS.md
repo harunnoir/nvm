@@ -6,7 +6,7 @@ Compiled by reading the keymaps in the source, so a new key may be missing here;
 `gra` code action, `grr` references, `gri` implementation, `gO` symbols, `K` hover.
 
 Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<leader>4` 42,
-`<leader>9` ai and `<leader>tm` markdown. Git keys are always available.
+`<leader>9` ai and `<leader>tm` markdown. Git and marks keys are always available.
 
 ## `<leader>a` Whole buffer
 
@@ -57,6 +57,28 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 |---|---|---|---|
 | `<leader>gh` | n | Preview hunk | `lua/plugins/git.lua` |
 | `<leader>gB` | n | Blame line | `lua/plugins/git.lua` |
+
+## `<leader>h` File marks (finlfile)
+
+| Key | Mode | Does | Defined in |
+|---|---|---|---|
+| `<leader>ha` | n | Add or update the current file in the list | `lua/plugins/finlfile.lua` |
+| `<leader>hm` | n | Open the finlfile quick menu | `lua/plugins/finlfile.lua` |
+| `<leader>hr` | n | Remove the current file from the list | `lua/plugins/finlfile.lua` |
+| `<leader>hc` | n | Clear the list | `lua/plugins/finlfile.lua` |
+| `<leader>hn` | n | Next file in the list | `lua/plugins/finlfile.lua` |
+| `<leader>hp` | n | Previous file in the list | `lua/plugins/finlfile.lua` |
+| `<leader>h1`–`<leader>h4` | n | Jump to file 1–4 | `lua/plugins/finlfile.lua` |
+
+## `<leader>m` Marks
+
+| Key | Mode | Does | Defined in |
+|---|---|---|---|
+| `<leader>ma` | n | Mark or update the current file at the cursor | `lua/plugins/marks.lua` |
+| `<leader>m1`–`<leader>m9` | n | Jump to mark 1–9 | `lua/plugins/marks.lua` |
+| `<leader>mn` | n | Next mark | `lua/plugins/marks.lua` |
+| `<leader>mp` | n | Previous mark | `lua/plugins/marks.lua` |
+| `<leader>mc` | n | Clear all marks | `lua/plugins/marks.lua` |
 
 ## `<leader>p` Python
 
@@ -153,8 +175,8 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 | Key | Mode | Does | Defined in |
 |---|---|---|---|
 | `<CR>` | n | Toggle checkbox | `after/ftplugin/notes.lua` |
-| `q` | n |  | `after/plugin/pydoc.lua` |
-| `K` | n |  | `after/plugin/pydoc.lua` |
+| `q` | n | Close Python documentation | `after/plugin/pydoc.lua` |
+| `K` | n | Look up the word under the cursor in pydoc | `after/plugin/pydoc.lua` |
 | `q` | n | Close window | `lua/config/autocmds.lua` |
 | `<Space>` | n/x | Leader | `lua/config/keymaps.lua` |
 | `<C-s>` | n/i/x | Write file | `lua/config/keymaps.lua` |

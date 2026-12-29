@@ -57,10 +57,19 @@ describe() {
     esac
 }
 
+# label NAME -- how a tool is shown to people (never expose internal parser_ names).
+label() {
+    case $1 in
+        parser_*) echo "tree-sitter(${1#parser_})" ;;
+        tree_sitter) echo 'tree-sitter' ;;
+        *) echo "$1" ;;
+    esac
+}
+
 installed() {
     case $1 in
         nvim) nvim_ok ;;
-        node) has node && has npm && node -e 'process.exit(+process.versions.node.split(".")[0] >= 18 ? 0 : 1)' 2>/dev/null ;;
+        node) has node && has npm && node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major > 22 || (major === 22 && minor >= 18) ? 0 : 1)' 2>/dev/null ;;
         tree_sitter) has tree-sitter ;;
         vscode_langservers) has vscode-html-language-server && has vscode-css-language-server ;;
         basedpyright) has basedpyright-langserver ;;
@@ -99,16 +108,24 @@ dest_for() {
     esac
 }
 
-# install_chosen -- install every name in CHOSEN, one at a time.
+# install_chosen -- install every name in CHOSEN, one at a time (parsers in one Neovim run).
 install_chosen() {
+    parser_langs=''
     for item in $CHOSEN; do
-        use_dest "$(dest_for "$item")"
-        say "==> $item"
         case $item in
-            parser_*) install_parser "${item#parser_}" ;;
-            *) "install_$item" ;;
-        esac || warn "$item was not installed"
+            parser_*) parser_langs="$parser_langs ${item#parser_}" ;;
+            *)
+                use_dest "$(dest_for "$item")"
+                say "==> $(label "$item")"
+                "install_$item" || warn "$(label "$item") was not installed"
+                ;;
+        esac
     done
+    if [ -n "$parser_langs" ]; then
+        use_dest core
+        say "==> tree-sitter parsers:$parser_langs"
+        install_parsers $parser_langs || warn 'some parsers were not installed'
+    fi
     use_dest core
 }
 
@@ -375,9 +392,9 @@ install_zk() {
 
 # Shell scripts: ShellCheck and shfmt are single release binaries.
 install_shellcheck() {
+    if [ "$OS" = linux ]; then os=linux; else os=darwin; fi
     if [ "$CPU" = arm64 ]; then arch=aarch64; else arch=x86_64; fi
-    [ "$OS" = linux ] || { warn 'ShellCheck is only fetched for Linux here; use your package manager'; return 1; }
-    install_from koalaman/shellcheck "\\.linux\\.$arch\\.tar\\.xz\$" shellcheck
+    install_from koalaman/shellcheck "\\.$os\\.$arch\\.tar\\.xz\$" shellcheck
 }
 
 install_shfmt() {
@@ -419,7 +436,7 @@ install_rust() {
     case $CARGO_HOME in
         "$HOME"/.cargo) ;;
         *)
-            say "  Rust lives in $CARGO_HOME. Neovim finds it by itself; for your shell, add to ~/.bashrc:"
+            say "  Rust lives in $CARGO_HOME. Neovim finds it by itself; for your shell, add to your shell profile:"
             say "    export CARGO_HOME=$CARGO_HOME"
             say "    export RUSTUP_HOME=$RUSTUP_HOME"
             say "    export PATH=\"\$CARGO_HOME/bin:\$PATH\"" ;;
@@ -461,10 +478,16 @@ install_stylua() {
     install_from JohnnyMorganz/StyLua "stylua-$name-$arch"'\.zip$' stylua
 }
 
-# install_parser LANGUAGE -- ask Neovim's nvim-treesitter to build a parser.
-install_parser() {
+# install_parsers LANGUAGE... -- ask Neovim's nvim-treesitter to build parsers in one run.
+install_parsers() {
+    [ "$#" -gt 0 ] || return 0
     has nvim || { warn 'Neovim is needed to build parsers'; return 1; }
     has tree-sitter || { warn 'the tree-sitter CLI is needed; run sh/env.sh install first'; return 1; }
     has cc || has gcc || has clang || { warn 'a C compiler is needed to build parsers'; return 1; }
-    NVIM_INSTALL=1 nvim --headless "+lua require('nvim-treesitter').install({ '$1' }):wait(300000)" +qa
+    parser_list=''
+    for parser in "$@"; do
+        parser_list="${parser_list:+$parser_list, }'$parser'"
+    done
+    NVIM_INSTALL=1 nvim --headless \
+        "+lua local ok, done = pcall(function() return require('nvim-treesitter').install({ $parser_list }):wait(300000) end); if not ok or not done then vim.cmd('cquit 1') end" +qa
 }

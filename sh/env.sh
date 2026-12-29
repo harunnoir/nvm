@@ -18,7 +18,7 @@ NAMES='python rust go web c 42 lua shell solidity security ai markdown notes bea
 ESSENTIAL='rg fd'
 HELPERS='tree_sitter'
 
-# One line per feature: the whole definition of what it installs.
+# One line per feature: the non-parser tools it installs.
 tools_for() {
     case $1 in
         python) echo 'uv basedpyright flake8 autopep8 docformatter ipython ptpython' ;;
@@ -28,12 +28,27 @@ tools_for() {
         c) echo 'uv clangd clang_format' ;;
         42) echo 'uv norminette c_formatter_42' ;;
         lua) echo 'stylua' ;;
-        shell) echo 'node shellcheck shfmt bash_language_server parser_bash' ;;
-        solidity) echo 'node uv foundry solidity_language_server slither solc_select parser_solidity' ;;
+        shell) echo 'node shellcheck shfmt bash_language_server' ;;
+        solidity) echo 'node uv foundry solidity_language_server slither solc_select' ;;
         security) echo 'uv semgrep bandit' ;;
         ai) echo 'node opencode' ;; # Copilot runs on Node
         notes) echo 'zk' ;;
-        markdown | beancount) echo '' ;; # plugins only
+        markdown | beancount) echo '' ;; # plugins only (beancount gets its parser below)
+    esac
+}
+
+# Tree-sitter parsers each feature needs. Neovim bundles lua, markdown, vim,
+# vimdoc, query and c; the ones listed here are compiled locally.
+parsers_for() {
+    case $1 in
+        python) echo 'python' ;;
+        rust) echo 'rust toml' ;;
+        go) echo 'go gomod' ;;
+        web) echo 'javascript typescript tsx json html css' ;;
+        c | 42) echo 'cpp make' ;;
+        shell) echo 'bash' ;;
+        solidity) echo 'solidity' ;;
+        beancount) echo 'beancount' ;;
     esac
 }
 
@@ -47,23 +62,63 @@ unique() {
     echo $seen
 }
 
-# wanted NAME... -- every tool those features need.
+# wanted NAME... -- every tool and parser those features need.
 wanted() {
     list=''
-    for name in "$@"; do list="$list $(tools_for "$name")"; done
+    for name in "$@"; do
+        list="$list $(tools_for "$name")"
+        for parser in $(parsers_for "$name"); do list="$list parser_$parser"; done
+    done
     unique $list
 }
 
-# install_tools TOOL... -- show the missing tools, ask, install.
-# Parsers are managed by Neovim/nvim-treesitter and are never feature prompts.
+# missing_labeled TOOL... -- missing tools with friendly names.
+missing_labeled() {
+    result=''
+    for tool in $(missing "$@"); do result="$result $(label "$tool")"; done
+    echo $result
+}
+
+# install_tools TOOL... -- show the missing tools, ask, install. Parsers are built
+# automatically later, so never show internal parser_* names in the plan.
 install_tools() {
+    pending=$(missing "$@")
     list=''
-    for tool in $(missing "$@"); do
-        case $tool in parser_* | tree_sitter) ;; *) list="$list $tool" ;; esac
+    for tool in $pending; do
+        case $tool in parser_*) ;; *) list="$list $tool" ;; esac
     done
+    # Building parsers needs the tree-sitter CLI; offer it as one normal tool.
+    case " $pending " in
+        *' parser_'*)
+            for tool in $(missing tree_sitter); do list="$list $tool"; done ;;
+    esac
     list=$(unique $list)
     choose "$list"
     install_chosen
+}
+
+# install_missing_parsers NAME... -- build missing parsers for these features after
+# the plugins exist, without prompting for each parser.
+install_missing_parsers() {
+    missing_parsers=''
+    for name in "$@"; do
+        for parser in $(parsers_for "$name"); do
+            installed "parser_$parser" || missing_parsers="$missing_parsers $parser"
+        done
+    done
+    missing_parsers=$(unique $missing_parsers)
+    [ -n "$missing_parsers" ] || return 0
+    if [ "$DRY_RUN" = 1 ]; then
+        say "Would build tree-sitter parsers:$missing_parsers"
+        return 0
+    fi
+    nvim_ok || { warn 'Neovim 0.13+ is needed to build parsers: run sh/install.sh'; return 1; }
+    if ! has tree-sitter; then
+        warn 'the tree-sitter CLI is needed to build parsers; run sh/env.sh install'
+        return 1
+    fi
+    say "Building tree-sitter parsers:$missing_parsers"
+    install_parsers $missing_parsers || { warn 'some parsers could not be built'; return 1; }
 }
 
 # fetch_plugins NAME... -- let Neovim download the plugins (and blink's matcher).
@@ -95,22 +150,21 @@ case " $names " in *' 42 '*) names=$(unique c $names) ;; esac
 case $command in
     names) printf '%s\n' $NAMES ;;
     check) # For the editor: one missing tool per line, nothing when all is well.
-        # Parser names are implementation details of the env installer. Neovim
-        # translates them into friendly names below, so never expose parser_* here.
+        # Parser names are implementation details; show friendly tree-sitter(name) labels.
         for tool in $(missing $ESSENTIAL $(wanted $(enabled))); do
-            case $tool in parser_*) ;; *) echo "$tool" ;; esac
+            label "$tool"
         done ;;
     status)
         say "Features (this machine: $FEATURES_FILE)"
         for name in $NAMES; do
             state=off
             enabled | grep -qx "$name" && state=ON
-            gone=$(missing $(tools_for "$name"))
+            gone=$(missing_labeled $(wanted "$name"))
             printf '  %-3s %-10s %s\n' "$state" "$name" "${gone:+missing: $gone}"
         done
         say 'Core'
-        say "  essential missing: $(missing $ESSENTIAL)"
-        say "  helpers missing:   $(missing $HELPERS)" ;;
+        say "  essential missing: $(missing_labeled $ESSENTIAL)"
+        say "  helpers missing:   $(missing_labeled $HELPERS)" ;;
     enable | prepare)
         [ -n "$names" ] || die "name at least one feature: $NAMES"
         install_tools $(wanted $names)
@@ -126,7 +180,8 @@ case $command in
             say "Enabled:$(printf ' %s' $names)"
         fi
         fetch_plugins $names || die 'some plugins could not be fetched'
-        left=$(missing $(wanted $names))
+        install_missing_parsers $names || true
+        left=$(missing_labeled $(wanted $names))
         if [ -n "$left" ] && [ "$DRY_RUN" != 1 ]; then
             warn "still missing: $left"
             exit 1
@@ -146,6 +201,7 @@ case $command in
         say "Disabled:$(printf ' %s' $names)" ;;
     install)
         install_tools $ESSENTIAL $HELPERS $(wanted $(enabled))
+        install_missing_parsers $(enabled) || true
         ;;
     help) usage ;;
     *) die "unknown command: $command (try: env.sh help)" ;;

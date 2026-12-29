@@ -42,6 +42,8 @@ local function offer(result)
     local raw_missing = vim.split(result.stdout or '', '%s+', { trimempty = true })
     local missing = {}
     for _, name in ipairs(raw_missing) do
+        -- sh/env.sh reports parsers as friendly tree-sitter(name) labels; raw
+        -- parser_* names are internal and ignored if they ever appear.
         if not name:match('^parser_') and not skip[name] then
             missing[#missing + 1] = name
         end
