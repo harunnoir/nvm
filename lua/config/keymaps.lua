@@ -19,6 +19,13 @@ map('n', ']e', '<cmd>move .+1<cr>==', 'Move line down')
 map('n', '[e', '<cmd>move .-2<cr>==', 'Move line up')
 map('x', ']e', ":move '>+1<cr>gv=gv", 'Move selection down')
 map('x', '[e', ":move '<-2<cr>gv=gv", 'Move selection up')
+-- The built-in multicursor clear key is <C-L>, which plugins/tmux.lua uses for navigation.
+map(
+    'n',
+    '<Esc>',
+    '<Cmd>call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)<CR><Esc>',
+    'Clear multicursors and cancel'
+)
 map('t', '<Esc><Esc>', '<C-\\><C-n>', 'Leave terminal mode')
 
 -- Whole buffer.

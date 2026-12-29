@@ -191,6 +191,7 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 | `[e` | n | Move line up | `lua/config/keymaps.lua` |
 | `]e` | x | Move selection down | `lua/config/keymaps.lua` |
 | `[e` | x | Move selection up | `lua/config/keymaps.lua` |
+| `<Esc>` | n | Clear multicursors and cancel | `lua/config/keymaps.lua` |
 | `<Esc><Esc>` | t | Leave terminal mode | `lua/config/keymaps.lua` |
 | `<A-h>` | n | Narrower | `lua/config/keymaps.lua` |
 | `<A-l>` | n | Wider | `lua/config/keymaps.lua` |
