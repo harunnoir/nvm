@@ -13,6 +13,8 @@ ROOT=$(cd "$HERE/.." && pwd)
 # environment override it.
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/nvim
 HOME_FILE=$STATE/tools-home
+# sh/install.sh marks setup as running/done here; Neovim reads it on startup.
+SETUP_FILE=$STATE/setup-status
 
 # The suggestion: the usual per-user place on Linux (bin in ~/.local/bin, data in
 # ~/.local/share). Type another folder at the prompt to move it, for example onto a

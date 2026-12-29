@@ -21,8 +21,9 @@ LAYOUT                                                         *config-layout*
 ==============================================================================
 TOOLS FOLDERS                                                    *config-tools*
 
-  Optional features are off until enabled: `:Env` shows them,
-  `:Env enable python` turns one on. See README.md.
+  Optional features are off until enabled: `:Setup` opens the setup and
+  feature menu, `:Env` shows them, `:Env enable python` turns one on. See
+  README.md.
 
   The installers in sh/ put tools in two folders: Neovim's helpers, and
   language tools. `sh/home.sh` shows or changes them. Neovim reads the same

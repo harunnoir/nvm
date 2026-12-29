@@ -6,8 +6,15 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/lib.sh"
 . "$HERE/tools.sh"
 
-SUMMARY='Install latest stable Neovim and core tools; offer optional latest LazyGit and tmux.'
+SUMMARY='Install latest stable Neovim and core tools; offer optional latest LazyGit, tmux, and features.'
 parse_flags "$@"
+
+if [ "$DRY_RUN" != 1 ]; then
+    mkdir -p "$STATE"
+    status=''
+    [ -f "$SETUP_FILE" ] && status=$(sed -n 1p "$SETUP_FILE")
+    [ "$status" = 'done' ] || printf 'running\n' >"$SETUP_FILE"
+fi
 
 say '1/5  System requirements (I only check these: they need your package manager)'
 lacking=''
@@ -75,7 +82,13 @@ elif ask '  Fetch the plugins now?'; then
 fi
 
 say '5/5  Optional features'
-say '  All off. Turn one on when you need it, for example: sh/env.sh enable python'
+if [ "$DRY_RUN" = 1 ]; then
+    say '  would ask whether to choose optional features now'
+elif [ -t 0 ] && ask '  Choose optional features now?'; then
+    sh "$HERE/env.sh" menu || warn 'optional feature setup did not finish'
+else
+    say '  skipped; turn features on later from Neovim with :Setup or sh/env.sh enable python'
+fi
 
 path_dirs=''
 add_path() {
@@ -87,4 +100,7 @@ add_path "$CARGO_HOME/bin"
 add_path "$CORE_BIN"
 say "Neovim finds its tools by itself. To use them in your shell, add this to your shell profile (for example ~/.bashrc or ~/.zshrc):"
 say "  export PATH=\"$path_dirs:\$PATH\""
+if [ "$DRY_RUN" != 1 ]; then
+    printf 'done\n' >"$SETUP_FILE"
+fi
 say 'Done. sh/env.sh status shows features and missing tools.'

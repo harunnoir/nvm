@@ -2,12 +2,18 @@
 vim.g.mapleader = ' '
 -- vim.g.maplocalleader = ',' # NOTE: Default is \
 
+local setup = require('config.setup') -- :Setup, and the first-run/bootstrap menu
 if vim.fn.has('nvim-0.13') ~= 1 then
-    vim.notify('This config needs Neovim 0.13+. Run sh/install.sh', vim.log.levels.ERROR)
+    setup.start_old()
     return
 end
 
 require('config.options')
+if vim.env.NVIM_INSTALL == nil and setup.needed() then
+    setup.start_first_run()
+    return
+end
+
 require('config.autocmds')
 require('config.plugins') -- installs and loads every file in lua/plugins/
 require('config.lsp')

@@ -5,12 +5,13 @@
 #   disable NAME...     turn features off (installed tools are left alone)
 #   prepare NAME...     download everything now, without turning anything on (offline prep)
 #   install             install whatever the enabled features are missing
+#   menu                choose features interactively (also used by :Setup)
 # Names: run `sh/env.sh status`. -y does not ask, -n only shows the plan.
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/lib.sh"
 . "$HERE/tools.sh"
 
-SUMMARY='env.sh status|enable|disable|prepare|install [NAME...]'
+SUMMARY='env.sh status|enable|disable|prepare|install|menu [NAME...]'
 FEATURES_FILE=$STATE/features
 NAMES='python rust go web c 42 lua shell solidity security ai markdown notes beancount'
 
@@ -54,6 +55,25 @@ parsers_for() {
 
 known() { case " $NAMES " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 enabled() { [ -f "$FEATURES_FILE" ] && cat "$FEATURES_FILE"; }
+
+feature_note() {
+    case $1 in
+        python) echo 'Python: basedpyright, flake8, formatters, uv keys' ;;
+        rust) echo 'Rust: rustup toolchain, rust-analyzer, clippy (about 1 GB)' ;;
+        go) echo 'Go, gopls, gofumpt' ;;
+        web) echo 'JS/TS/HTML/CSS: Node.js, language servers, Biome' ;;
+        c) echo 'C/C++: clangd, clang-format' ;;
+        42) echo '42 school: header, c_formatter_42, Norminette (turns on c)' ;;
+        lua) echo 'StyLua' ;;
+        shell) echo 'ShellCheck, shfmt, bash language server' ;;
+        solidity) echo 'Foundry, language server, Slither, solc-select' ;;
+        security) echo 'Semgrep, Bandit' ;;
+        ai) echo '99, opencode and Copilot completion (needs network to use)' ;;
+        markdown) echo 'Rendered headings, tables and checkboxes' ;;
+        notes) echo 'zk and punchlist' ;;
+        beancount) echo 'Plain-text accounting' ;;
+    esac
+}
 
 # unique WORD... -- the words once each, in their first order.
 unique() {
@@ -165,6 +185,82 @@ case $command in
         say 'Core'
         say "  essential missing: $(missing_labeled $ESSENTIAL)"
         say "  helpers missing:   $(missing_labeled $HELPERS)" ;;
+    menu)
+        [ -t 0 ] || die 'menu needs a terminal'
+        selected=$(unique $(enabled))
+        menu_error=''
+        while :; do
+            printf '\033[H\033[2J'
+            say 'Optional features: type numbers or names to toggle, Enter to apply, q to quit.'
+            i=0
+            for name in $NAMES; do
+                i=$((i + 1))
+                mark=' '
+                case " $selected " in *" $name "*) mark='x' ;; esac
+                printf '  %2d [%s] %-10s %s\n' "$i" "$mark" "$name" "$(feature_note "$name")"
+            done
+            if [ -n "$menu_error" ]; then warn "$menu_error"; fi
+            menu_error=''
+            printf 'Toggle: '
+            read -r reply || { say ''; exit 0; }
+            case $reply in
+                '' | a | A | apply | done) break ;;
+                q | Q | quit) exit 0 ;;
+            esac
+            for token in $reply; do
+                name=''
+                case $token in
+                    *[!0-9]*)
+                        if known "$token"; then
+                            name=$token
+                        else
+                            menu_error="unknown feature: $token"
+                            continue
+                        fi ;;
+                    *)
+                        i=0
+                        for candidate in $NAMES; do
+                            i=$((i + 1))
+                            if [ "$i" = "$token" ]; then
+                                name=$candidate
+                                break
+                            fi
+                        done
+                        if [ -z "$name" ]; then
+                            menu_error="unknown number: $token"
+                            continue
+                        fi ;;
+                esac
+                case " $selected " in
+                    *" $name "*)
+                        rest=''
+                        for old in $selected; do
+                            [ "$old" = "$name" ] || rest="$rest $old"
+                        done
+                        selected=$(unique $rest) ;;
+                    *) selected=$(unique $selected $name) ;;
+                esac
+            done
+        done
+        current=$(enabled)
+        add=''
+        for name in $selected; do
+            case " $current " in *" $name "*) ;; *) add="$add $name" ;; esac
+        done
+        remove=''
+        for name in $current; do
+            case " $selected " in *" $name "*) ;; *) remove="$remove $name" ;; esac
+        done
+        flags=''
+        [ "$ASSUME_YES" = 1 ] && flags="$flags -y"
+        [ "$DRY_RUN" = 1 ] && flags="$flags -n"
+        if [ -n "$remove" ]; then
+            sh "$HERE/env.sh" $flags disable $remove || exit 1
+        fi
+        if [ -n "$add" ]; then
+            sh "$HERE/env.sh" $flags enable $add || exit 1
+        fi
+        if [ -z "$remove$add" ]; then say 'No changes.'; fi ;;
     enable | prepare)
         [ -n "$names" ] || die "name at least one feature: $NAMES"
         install_tools $(wanted $names)

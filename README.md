@@ -3,15 +3,20 @@
 A small Neovim 0.13+ config. One file per feature, plain tables, nothing generated.
 Neovim's own `vim.pack` fetches plugins and pins them in `nvim-pack-lock.json`.
 
-## New machine in three commands
+## New machine in two commands
 
     git clone git@github.com:harunnoir/nvim.git ~/.config/nvim
-    ~/.config/nvim/sh/install.sh        # core tools; separately asks about optional LazyGit and tmux
-    ~/.config/nvim/sh/env.sh enable python   # only the features you want
-    nvim                                # first start fetches the plugins
+    nvim                                # first start opens the setup menu
+
+On first start — even with an older Neovim — a setup menu appears instead of an error. Choose
+**Run setup** to run the installer inside Neovim: it installs Neovim 0.13+, core tools and plugins,
+offers optional LazyGit and tmux, and lets you choose optional features. Restart Neovim when it
+finishes. If Neovim is not installed at all yet, run `~/.config/nvim/sh/install.sh` once from a
+shell first.
 
 Cloning over SSH needs your key on GitHub first (`ssh -T git@github.com` should greet you).
 The first install asks where tools should go (see "Where tools go" below); Enter keeps the defaults.
+Later, `:Setup` reopens the menu to run setup again, choose optional features, or show status.
 
 ## Features: everything optional is off
 
@@ -19,15 +24,17 @@ The editor core (files, search, Git signs, syntax highlighting, completion) is a
 Languages and extras are opt-in, one choice per machine:
 
     sh/env.sh                          # what is on, and what is missing
+    sh/env.sh menu                     # choose features interactively
     sh/env.sh enable python web        # turn on and install (shows the plan, then asks)
     sh/env.sh disable web              # turn off; installed tools are left alone
     sh/env.sh prepare rust go          # download now for later, without turning on
     sh/env.sh install                  # install whatever the enabled features are missing
 
-Inside Neovim the same commands are `:Env`, `:Env enable rust`, and so on. Restart Neovim after
-a change. `-n` shows the plan only; `-y` does not ask. `sudo` is never used. Languages also
-build the Tree-sitter parsers they need automatically after the plugins are fetched; Neovim
-already bundles a few, such as Lua and Markdown.
+Inside Neovim the same commands are `:Env`, `:Env enable rust`, and so on; `:Setup` opens the
+feature chooser without leaving Neovim. Restart Neovim after a change. `-n` shows the plan only;
+`-y` does not ask. `sudo` is never used. Languages also build the Tree-sitter parsers they need
+automatically after the plugins are fetched; Neovim already bundles a few, such as Lua and
+Markdown.
 
 | Feature | Gives you |
 |---|---|
@@ -46,9 +53,12 @@ already bundles a few, such as Lua and Markdown.
 | `notes` | zk and punchlist |
 | `beancount` | plain-text accounting |
 
-**At startup** Neovim checks for missing tools in the background. If nothing is missing you see
-nothing. Otherwise it offers to install them, shows the plan first, and can be told never to ask
-about those tools again (delete `~/.local/state/nvim/setup-ignored` to undo).
+**At startup** Neovim checks whether setup has finished and for missing tools in the background.
+If setup never ran, it opens a first-run menu offering the installer; if Neovim is older than
+0.13 it opens the setup menu instead of showing an error. Once setup is complete, startup stays
+silent when nothing is missing. Otherwise it offers to install missing tools, shows the plan
+first, and can be told never to ask about those tools again (delete
+`~/.local/state/nvim/setup-ignored` to undo).
 
 **Before going offline:** run `sh/env.sh prepare ...` (or `enable`) while you have a network, then
 open one file of each language to confirm. Tools, plugins and parsers are then local. What it
@@ -93,7 +103,7 @@ Every directory Neovim reads is here. Six hold a small working example, and each
 README that says what the folder is for.
 
     init.lua               table of contents
-    lua/config/            options, autocmds, keymaps, lsp, features and the plugin loader
+    lua/config/            options, autocmds, keymaps, lsp, features, setup and the plugin loader
     lua/plugins/           one file per feature; every file here is loaded
     lsp/                   one file per language server; on when its feature is on and it is installed
     after/ftplugin/        per-filetype indent and column settings (loaded last, so they win)
@@ -119,8 +129,9 @@ plugin that does it, so you can swap the plugin and keep the file.
 
 ## Staying stable
 
-- **Neovim:** the config requires 0.13 or newer. New installs take the latest stable release;
-  updating an existing install is your call (`sh/nvim.sh`). CI checks the minimum supported version.
+- **Neovim:** the config requires 0.13 or newer. Starting an older version opens the setup menu to
+  install it instead of an error. New installs take the latest stable release; updating an existing
+  install is your call (`sh/nvim.sh`). CI checks the minimum supported version.
 - **Standalone helpers:** `sh/update-tools.sh [rg fd tree_sitter uv lazygit tmux]` offers the latest
   releases (no names means all six) and installs into your tools folder, not over system copies.
   `sh/install.sh` also asks separately about installing/updating LazyGit and tmux. Tmux and missing
