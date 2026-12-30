@@ -210,13 +210,16 @@ always available.
 | `<C-i>` | n | Jump forward | `lua/config/keymaps.lua` |
 | `<C-\\>` | n/t | Toggle terminal | `lua/config/terminal.lua` |
 | `-` | n | Open the parent directory | `lua/plugins/files.lua` |
-| `s` | n/x/o | Flash jump | `lua/plugins/flash.lua` |
-| `S` | n/x/o | Flash syntax node | `lua/plugins/flash.lua` |
+| `gs` | n/x/o | Flash jump | `lua/plugins/flash.lua` |
+| `gS` | n/x/o | Flash syntax node | `lua/plugins/flash.lua` |
 | `r` | o | Flash remote | `lua/plugins/flash.lua` |
 | `]h` | n | Next hunk | `lua/plugins/git.lua` |
 | `[h` | n | Previous hunk | `lua/plugins/git.lua` |
-| `yss` | n | Surround the line | `lua/plugins/mini.lua` |
-| `gs` | x | Surround selection | `lua/plugins/mini.lua` |
+| `sa` | n/x | Add a surrounding | `lua/plugins/mini.lua` |
+| `sd` | n | Delete a surrounding | `lua/plugins/mini.lua` |
+| `sr` | n | Replace a surrounding | `lua/plugins/mini.lua` |
+| `sf` / `sF` | n/x/o | Find right / left surrounding | `lua/plugins/mini.lua` |
+| `sh` | n | Highlight a surrounding | `lua/plugins/mini.lua` |
 | `ga` | n/x | Align text | `lua/plugins/mini.lua` |
 | `gA` | n/x | Align text with preview | `lua/plugins/mini.lua` |
 | `<C-h>` `<C-j>` `<C-k>` `<C-l>` | n/t | Focus left / down / up / right (splits and tmux panes) | `lua/plugins/tmux.lua` |

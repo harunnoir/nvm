@@ -8,32 +8,9 @@ return {
 
         require('mini.pairs').setup()
 
-        -- Surround, with vim-surround's keys because flash.lua owns `s`:
-        --   ysiw"   wrap the word        yss)   wrap the line      ds"   delete the quotes
-        --   cs"'    change " to '         viw gs"   wrap a selection (Visual mode)
-        require('mini.surround').setup({
-            mappings = {
-                add = 'ys',
-                delete = 'ds',
-                replace = 'cs',
-                find = 'gsf',
-                find_left = 'gsF',
-                highlight = 'gsh',
-                suffix_last = 'l',
-                suffix_next = 'n',
-            },
-            search_method = 'cover_or_next',
-        })
-        vim.keymap.set('n', 'yss', 'ys_', { remap = true, desc = 'Surround the line' })
-
-        -- `add` is mapped in Visual mode too, and there `y` is the yank key: with `ys` mapped,
-        -- Neovim waited out 'timeoutlen' after every visual `y` to see whether an `s` followed.
-        -- That was the lag. Remove it and use `gs` for Visual mode instead (flash owns `S`).
-        pcall(vim.keymap.del, 'x', 'ys')
-        vim.keymap.set('x', 'gs', [[:<C-u>lua MiniSurround.add('visual')<CR>]], {
-            silent = true,
-            desc = 'Surround selection',
-        })
+        -- mini.surround defaults: sa add, sd delete, sr replace, sf/sF find,
+        -- sh highlight. Flash uses gs/gS so these s-prefixed maps stay available.
+        require('mini.surround').setup()
 
         -- Interactive alignment: ga / gA in Normal and Visual mode (gA previews).
         require('mini.align').setup()

@@ -248,9 +248,10 @@ A project's own `.clang-format` or `biome.json` always overrides the defaults he
   `:WtfDelete`. Reads `OPENAI_API_KEY` by default; set `provider = 'ollama'` or `'copilot'` in
   `lua/plugins/explain.lua` for other providers. `:help wtf` documents the window keys,
   providers, and storage (`~/.local/share/nvim/wtf`).
-- **Surround** (mini.surround): `ysiw"` wraps a word, `yss)` the line, `ds"` deletes the quotes,
-  `cs"'` changes them. In visual mode use `gs"`. `ys` is not mapped in visual mode on purpose: it used
-  to make every visual `y` (yank) wait for a second key.
+- **Surround** (mini.surround, default keys): `saiw"` wraps a word, Visual-select then `sa"` wraps
+  the selection, `sd"` deletes quotes, and `sr"'` changes double quotes to single quotes. `sf` / `sF`
+  find a surrounding to the right / left; `sh` highlights one. Flash moved to `gs` / `gS` so the
+  `s`-prefixed surround keys are free.
 - **Align** (mini.align): `ga` aligns a motion or selection, `gA` shows a live preview; for example
   `vipga=` aligns the paragraph around `=`.
 - **Zoxide** (optional): `<leader>fz` opens a zoxide directory picker; choosing a directory changes
