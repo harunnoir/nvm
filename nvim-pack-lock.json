@@ -136,6 +136,10 @@
     "vim-tmux-navigator": {
       "rev": "fb217852efb294a50a10507fc8d53709696b6e23",
       "src": "https://github.com/christoomey/vim-tmux-navigator"
+    },
+    "wtf.nvim": {
+      "rev": "ea69a2810653b335c5563066c02705c84bc9e580",
+      "src": "https://github.com/harunnoir/wtf.nvim"
     }
   }
 }

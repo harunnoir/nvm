@@ -62,7 +62,7 @@ plugins_for() {
     case $1 in
         python) echo 'uv.nvim' ;;
         42) echo '42-header.nvim' ;;
-        ai) echo '99 blink.compat copilot.lua blink-cmp-copilot' ;;
+        ai) echo '99 blink.compat copilot.lua blink-cmp-copilot wtf.nvim' ;;
         markdown) echo 'render-markdown.nvim' ;;
         notes) echo 'zk-nvim punchlist.nvim' ;;
         beancount) echo 'beancount.nvim' ;;
@@ -84,7 +84,7 @@ feature_note() {
         shell) echo 'ShellCheck, shfmt, bash language server' ;;
         solidity) echo 'Foundry, language server, Slither, solc-select' ;;
         security) echo 'Semgrep, Bandit' ;;
-        ai) echo '99, opencode and Copilot completion (needs network to use)' ;;
+        ai) echo '99, Wtf, opencode and Copilot completion (needs network to use)' ;;
         markdown) echo 'Rendered headings, tables and checkboxes' ;;
         notes) echo 'zk and punchlist' ;;
         beancount) echo 'Plain-text accounting' ;;

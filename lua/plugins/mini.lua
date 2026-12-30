@@ -51,6 +51,7 @@ return {
         for _, g in ipairs({
             { '42', '4', '+42 school' },
             { 'ai', '9', '+99 (AI)' },
+            { 'ai', 'e', '+explain (Wtf)' },
             { 'python', 'p', '+python (uv)' },
         }) do
             if features.has(g[1]) then

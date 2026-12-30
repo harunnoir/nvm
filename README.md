@@ -59,7 +59,7 @@ toolchain inside the configured language tools folder is removed automatically.
 | `shell` | ShellCheck, shfmt, bash language server |
 | `solidity` | Foundry, language server, Slither, solc-select |
 | `security` | Semgrep, Bandit |
-| `ai` | 99, opencode and Copilot completion (needs a network to use) |
+| `ai` | 99, Wtf, opencode and Copilot completion (needs a network to use) |
 | `markdown` | rendered headings, tables and checkboxes |
 | `notes` | zk and punchlist |
 | `beancount` | plain-text accounting |
@@ -241,6 +241,13 @@ A project's own `.clang-format` or `biome.json` always overrides the defaults he
 - **99** (feature `ai`, `<leader>9`): `sh/env.sh enable ai` installs `opencode`, then `:AiLogin` signs in (pick GitHub Copilot).
   The first `<leader>9s` asks which model to use; `:AiModel` changes it later. `s` search, `v` (visual)
   rewrites the selection, `o` open, `x` stop, `l` logs. 99 writes into `tmp/`, which is ignored globally.
+- **Wtf** (feature `ai`, `<leader>e`): asks an AI tutor about the selected code and keeps the
+  conversation attached to that code across edits and restarts. `<leader>ea` (visual) asks,
+  `<leader>eo` opens the conversation at the cursor, `<leader>el` lists conversations
+  (`file`, `project`, `all`). Commands: `:WtfAsk`, `:WtfOpen`, `:WtfList`, `:WtfArchive`,
+  `:WtfDelete`. Reads `OPENAI_API_KEY` by default; set `provider = 'ollama'` or `'copilot'` in
+  `lua/plugins/explain.lua` for other providers. `:help wtf` documents the window keys,
+  providers, and storage (`~/.local/share/nvim/wtf`).
 - **Surround** (mini.surround): `ysiw"` wraps a word, `yss)` the line, `ds"` deletes the quotes,
   `cs"'` changes them. In visual mode use `gs"`. `ys` is not mapped in visual mode on purpose: it used
   to make every visual `y` (yank) wait for a second key.
@@ -293,7 +300,7 @@ directly, and the choice is remembered.
 ## Keys
 
 `<Space>` is the leader; pause after it for the list. Groups: `a` whole buffer,
-`b` buffers, `c` code, `f` find, `g` git, `h` file marks, `m` marks, `p` python (uv), `q` problems, `r` run (selection or
+`b` buffers, `c` code, `e` explain (Wtf), `f` find, `g` git, `h` file marks, `m` marks, `p` python (uv), `q` problems, `r` run (selection or
 buffer), `s` save (`<C-s>` saves too, in any mode), `t` toggles, `u` undo, `w` windows, `x` terminal, `4` 42 school, `9` AI (99). `<leader>ta` switches diagnostics and
 completion off and on together; `<leader>ti` shows inferred types inline. Every key is listed in
 `KEYS.md`. Neovim's own LSP keys still work (`grn`, `gra`, `grr`, `K`, `gO`).

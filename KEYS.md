@@ -6,7 +6,8 @@ Compiled by reading the keymaps in the source, so a new key may be missing here;
 `gra` code action, `grr` references, `gri` implementation, `gO` symbols, `K` hover.
 
 Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<leader>4` 42,
-`<leader>9` ai and `<leader>tm` markdown. Git and marks keys are always available.
+`<leader>9` ai, `<leader>e` explain (Wtf), and `<leader>tm` markdown. Git and marks keys are
+always available.
 
 ## `<leader>a` Whole buffer
 
@@ -35,6 +36,14 @@ Some keys exist only when their feature is on (`:Env`): `<leader>p` python, `<le
 | `<leader>cr` | n | Rename symbol | `lua/config/lsp.lua` |
 | `<leader>cd` | n | Diagnostics on this line | `lua/config/lsp.lua` |
 | `<leader>ck` | n | Signature help | `lua/config/lsp.lua` |
+
+## `<leader>e` Explain (Wtf, feature `ai`)
+
+| Key | Mode | Does | Defined in |
+|---|---|---|---|
+| `<leader>ea` | x | Wtf: ask about the selected code | `lua/plugins/explain.lua` |
+| `<leader>eo` | n | Wtf: open the conversation at the cursor | `lua/plugins/explain.lua` |
+| `<leader>el` | n | Wtf: list conversations (`file`, `project`, `all`) | `lua/plugins/explain.lua` |
 
 ## `<leader>f` Find and files
 
