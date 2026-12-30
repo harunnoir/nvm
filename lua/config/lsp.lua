@@ -35,10 +35,10 @@ vim.diagnostic.config({
     float = { border = 'rounded', source = true },
     signs = {
         text = {
-            [severity.ERROR] = '⊗',
-            [severity.WARN] = '⚠',
-            [severity.INFO] = 'ℹ',
-            [severity.HINT] = '•',
+            [severity.ERROR] = '\u{f0159}', -- Nerd Fonts Material Design close-circle
+            [severity.WARN] = '\u{f071}', -- Nerd Fonts Font Awesome warning triangle
+            [severity.INFO] = '\u{f02fc}', -- Nerd Fonts Material Design information
+            [severity.HINT] = '\u{f0335}', -- Nerd Fonts Material Design lightbulb
         },
     },
 })

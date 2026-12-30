@@ -10,7 +10,7 @@ local icons = {
     readonly = '\u{f06e}', -- eye
     modified = '\u{f111}', -- dot
     branch = '\u{f418}', -- Nerd Fonts Octicons Git branch
-    error = '\u{f057}', -- Nerd Fonts Font Awesome circle-xmark
+    error = '\u{f0159}', -- Nerd Fonts Material Design close-circle
     warn = '\u{f071}', -- Nerd Fonts Font Awesome warning triangle
     record = '\u{f111}',
 }
