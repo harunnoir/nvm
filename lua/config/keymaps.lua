@@ -8,6 +8,7 @@ end
 
 map({ 'n', 'x' }, '<Space>', '<Nop>', 'Leader')
 map({ 'n', 'i', 'x' }, '<C-s>', '<cmd>write<cr>', 'Write file')
+map('i', 'jk', '<Esc>', 'Leave insert mode', { noremap = true })
 map('n', '<leader>s', '<cmd>write<cr>', 'Save file')
 map('n', '<BS>', '<C-^>', 'Alternate buffer')
 map({ 'n', 'x' }, 'j', "v:count == 0 ? 'gj' : 'j'", 'Down by screen line', { expr = true })

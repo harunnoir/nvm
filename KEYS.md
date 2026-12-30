@@ -189,6 +189,7 @@ always available.
 | `q` | n | Close window | `lua/config/autocmds.lua` |
 | `<Space>` | n/x | Leader | `lua/config/keymaps.lua` |
 | `<C-s>` | n/i/x | Write file | `lua/config/keymaps.lua` |
+| `jk` | i | Leave insert mode | `lua/config/keymaps.lua` |
 | `<leader>s` | n | Save file | `lua/config/keymaps.lua` |
 | `<BS>` | n | Alternate buffer | `lua/config/keymaps.lua` |
 | `j` | n/x | Down by screen line | `lua/config/keymaps.lua` |
