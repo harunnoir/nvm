@@ -99,6 +99,11 @@ local function run_installer(old)
 end
 
 local function choose_features()
+    local ok, env = pcall(require, 'config.env')
+    if ok and type(env.menu) == 'function' then
+        env.menu()
+        return
+    end
     terminal({ 'sh', env_script, 'menu' }, function(code)
         if code == 0 then
             vim.notify('Feature selection finished. Restart Neovim to apply changes.', vim.log.levels.INFO)

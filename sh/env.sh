@@ -3,16 +3,20 @@
 #   status              what is on, and which tools are missing
 #   enable  NAME...     turn features on and install what they need
 #   disable NAME...     turn features off (installed tools are left alone)
+#   remove  NAME...     turn features off and uninstall their tools, plugins, parsers
 #   prepare NAME...     download everything now, without turning anything on (offline prep)
 #   install             install whatever the enabled features are missing
 #   menu                choose features interactively (also used by :Setup)
+#   list                tab-separated features for the in-editor menu
 # Names: run `sh/env.sh status`. -y does not ask, -n only shows the plan.
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/lib.sh"
 . "$HERE/tools.sh"
 
-SUMMARY='env.sh status|enable|disable|prepare|install|menu [NAME...]'
+SUMMARY='env.sh status|enable|disable|remove|prepare|install|menu|list [NAME...]'
 FEATURES_FILE=$STATE/features
+NVIM_SITE=${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site
+PACK_LOCK=${XDG_CONFIG_HOME:-$HOME/.config}/nvim/nvim-pack-lock.json
 NAMES='python rust go web c 42 lua shell solidity security ai markdown notes beancount'
 
 # Needed by the editor itself, then helpers that only add convenience.
@@ -53,6 +57,18 @@ parsers_for() {
     esac
 }
 
+# vim.pack plugin names each feature adds (see lua/plugins/).
+plugins_for() {
+    case $1 in
+        python) echo 'uv.nvim' ;;
+        42) echo '42-header.nvim' ;;
+        ai) echo '99 blink.compat copilot.lua blink-cmp-copilot' ;;
+        markdown) echo 'render-markdown.nvim' ;;
+        notes) echo 'zk-nvim punchlist.nvim' ;;
+        beancount) echo 'beancount.nvim' ;;
+    esac
+}
+
 known() { case " $NAMES " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 enabled() { [ -f "$FEATURES_FILE" ] && cat "$FEATURES_FILE"; }
 
@@ -89,6 +105,12 @@ wanted() {
         list="$list $(tools_for "$name")"
         for parser in $(parsers_for "$name"); do list="$list parser_$parser"; done
     done
+    unique $list
+}
+
+plugins_wanted() {
+    list=''
+    for name in "$@"; do list="$list $(plugins_for "$name")"; done
     unique $list
 }
 
@@ -150,6 +172,35 @@ fetch_plugins() {
         "+lua vim.cmd(vim.g.config_plugin_errors and 'cquit' or 'qall')"
 }
 
+plugin_managed() {
+    [ -f "$PACK_LOCK" ] && grep -qF "\"$1\":" "$PACK_LOCK"
+}
+
+parser_present() {
+    [ -e "$NVIM_SITE/parser/$1.so" ] ||
+        [ -e "$NVIM_SITE/parser-info/$1.revision" ] ||
+        [ -e "$NVIM_SITE/queries/$1" ] ||
+        [ -L "$NVIM_SITE/queries/$1" ]
+}
+
+# remove_plugins PLUGIN... -- delete managed plugins and their lockfile entries.
+remove_plugins() {
+    [ "$#" -gt 0 ] || return 0
+    nvim_ok || { warn 'Neovim 0.13+ is needed to remove plugins'; return 1; }
+    NVIM_REMOVE_PLUGINS="$*" nvim -u NONE --headless \
+        "+lua local names = vim.split(vim.env.NVIM_REMOVE_PLUGINS or '', '%s+', { trimempty = true }); local file = io.open(vim.go.packlockfile, 'r'); local text = file and file:read('*a') or ''; if file then file:close() end; local ok, data = pcall(vim.json.decode, text); local managed = ok and type(data.plugins) == 'table' and data.plugins or {}; local present = {}; for _, name in ipairs(names) do if managed[name] then present[#present + 1] = name end end; if #present > 0 then local deleted, err = pcall(vim.pack.del, present, { force = true }); if not deleted then io.stderr:write(tostring(err) .. '\n'); vim.cmd('cquit 1') end end" \
+        +qall
+}
+
+# remove_parsers LANGUAGE... -- remove compiled parsers, query links, and parser info.
+remove_parsers() {
+    for lang in "$@"; do
+        remove_path "$NVIM_SITE/parser/$lang.so" \
+            "$NVIM_SITE/parser-info/$lang.revision" \
+            "$NVIM_SITE/queries/$lang"
+    done
+}
+
 command=''
 names=''
 for arg in "$@"; do
@@ -164,6 +215,7 @@ for arg in "$@"; do
     esac
 done
 command=${command:-status}
+requested=$names
 # 42 is C coursework: it needs the C tools too.
 case " $names " in *' 42 '*) names=$(unique c $names) ;; esac
 
@@ -185,6 +237,13 @@ case $command in
         say 'Core'
         say "  essential missing: $(missing_labeled $ESSENTIAL)"
         say "  helpers missing:   $(missing_labeled $HELPERS)" ;;
+    list)
+        for name in $NAMES; do
+            state=off
+            if enabled | grep -qx "$name"; then state=on; fi
+            gone=$(missing_labeled $(wanted "$name"))
+            printf '%s\t%s\t%s\t%s\n' "$name" "$state" "$gone" "$(feature_note "$name")"
+        done ;;
     menu)
         [ -t 0 ] || die 'menu needs a terminal'
         selected=$(unique $(enabled))
@@ -285,7 +344,7 @@ case $command in
     disable)
         [ -n "$names" ] || die 'name at least one feature'
         # Asking for "disable 42" leaves C alone.
-        case " $* " in *' c '*) ;; *' 42 '*) names=42 ;; esac
+        names=$(unique $requested)
         rest=''
         for name in $(enabled); do
             case " $names " in *" $name "*) ;; *) rest="$rest $name" ;; esac
@@ -295,6 +354,96 @@ case $command in
         : >"$FEATURES_FILE"
         for name in $rest; do echo "$name" >>"$FEATURES_FILE"; done
         say "Disabled:$(printf ' %s' $names)" ;;
+    remove)
+        [ -n "$names" ] || die 'name at least one feature'
+        # Asking for "remove 42" leaves C alone, like disable 42.
+        names=$(unique $requested)
+        rest=''
+        for name in $(enabled); do
+            case " $names " in *" $name "*) ;; *) rest="$rest $name" ;; esac
+        done
+        rest=$(unique $rest)
+        keep_tools=$(wanted $rest)
+        keep_plugins=$(plugins_wanted $rest)
+        tools_remove=''
+        parsers_remove=''
+        for item in $(wanted $names); do
+            case " $keep_tools " in *" $item "*) continue ;; esac
+            case $item in
+                parser_*)
+                    lang=${item#parser_}
+                    if parser_present "$lang"; then
+                        parsers_remove="$parsers_remove $lang"
+                    fi ;;
+                *)
+                    case " $ESSENTIAL $HELPERS uv " in *" $item "*) continue ;; esac
+                    tools_remove="$tools_remove $item" ;;
+            esac
+        done
+        case " $names " in
+            *' c '*)
+                if has g++-latest || [ -e "$LANG_SHARE/gcc" ] ||
+                    [ -e "$LANG_BIN/g++-latest" ] || [ -e "$LANG_BIN/gcc-latest" ]; then
+                    tools_remove="$tools_remove gcc_latest"
+                fi ;;
+        esac
+        removable_tools=''
+        for tool in $tools_remove; do
+            if [ "$tool" = rust ] && ! rust_owned; then
+                warn "Rust in $CARGO_HOME and $RUSTUP_HOME is shared outside $LANG_HOME; leaving it alone"
+            else
+                removable_tools="$removable_tools $tool"
+            fi
+        done
+        tools_remove=$(unique $removable_tools)
+        parsers_remove=$(unique $parsers_remove)
+        plugins_remove=''
+        for plugin in $(plugins_wanted $names); do
+            case " $keep_plugins " in *" $plugin "*) continue ;; esac
+            if plugin_managed "$plugin"; then
+                plugins_remove="$plugins_remove $plugin"
+            fi
+        done
+        plugins_remove=$(unique $plugins_remove)
+
+        say "Remove:$(printf ' %s' $names)"
+        [ -n "$rest" ] && say "Remaining features:$(printf ' %s' $rest)"
+        if [ -n "$tools_remove" ]; then
+            say 'Tools to uninstall:'
+            for tool in $tools_remove; do say "  - $(label "$tool")"; done
+        fi
+        if [ -n "$plugins_remove" ]; then
+            say 'Plugins to remove:'
+            for plugin in $plugins_remove; do say "  - $plugin"; done
+        fi
+        if [ -n "$parsers_remove" ]; then
+            say 'Parsers to remove:'
+            for lang in $parsers_remove; do say "  - tree-sitter($lang)"; done
+        fi
+        if [ "$DRY_RUN" = 1 ]; then
+            say '  (dry run: nothing is changed)'
+            exit 0
+        fi
+        if ! ask 'Remove these?'; then
+            if [ "$ASSUME_YES" != 1 ] && [ ! -t 0 ]; then warn 'no terminal; run again with -y to remove'; fi
+            say 'Cancelled.'
+            exit 0
+        fi
+        mkdir -p "$STATE"
+        : >"$FEATURES_FILE"
+        for name in $rest; do echo "$name" >>"$FEATURES_FILE"; done
+        failed=0
+        if [ -n "$plugins_remove" ]; then
+            remove_plugins $plugins_remove || { warn 'some plugins could not be removed'; failed=1; }
+        fi
+        if [ -n "$parsers_remove" ]; then
+            remove_parsers $parsers_remove
+        fi
+        for tool in $tools_remove; do
+            uninstall_tool "$tool" || { warn "could not uninstall $tool"; failed=1; }
+        done
+        say "Removed:$(printf ' %s' $names)"
+        [ "$failed" = 0 ] || exit 1 ;;
     install)
         install_tools $ESSENTIAL $HELPERS $(wanted $(enabled))
         install_missing_parsers $(enabled) || true

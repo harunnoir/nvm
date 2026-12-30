@@ -24,17 +24,28 @@ The editor core (files, search, Git signs, syntax highlighting, completion) is a
 Languages and extras are opt-in, one choice per machine:
 
     sh/env.sh                          # what is on, and what is missing
-    sh/env.sh menu                     # choose features interactively
+    sh/env.sh menu                     # toggle features interactively in a terminal
     sh/env.sh enable python web        # turn on and install (shows the plan, then asks)
     sh/env.sh disable web              # turn off; installed tools are left alone
+    sh/env.sh remove web               # turn off and uninstall its tools, plugins, parsers
     sh/env.sh prepare rust go          # download now for later, without turning on
     sh/env.sh install                  # install whatever the enabled features are missing
 
-Inside Neovim the same commands are `:Env`, `:Env enable rust`, and so on; `:Setup` opens the
-feature chooser without leaving Neovim. Restart Neovim after a change. `-n` shows the plan only;
-`-y` does not ask. `sudo` is never used. Languages also build the Tree-sitter parsers they need
-automatically after the plugins are fetched; Neovim already bundles a few, such as Lua and
-Markdown.
+Inside Neovim, `:Env` (or `:Env menu`) opens a feature menu: pick a feature to enable, disable,
+prepare, install missing tools, or remove it completely. `:Setup` uses the same menu for
+**Choose optional features**. `:Env status`, `:Env enable rust`, and the other commands still open
+`sh/env.sh` in a terminal split. Restart Neovim after a change. `-n` shows the plan only; `-y`
+does not ask before installing or removing. `sudo` is never used. Languages also build the
+Tree-sitter parsers they need automatically after the plugins are fetched; Neovim already bundles
+a few, such as Lua and Markdown.
+
+**Removing** a feature disables it and uninstalls the tools, `vim.pack` plugins, and Tree-sitter
+parsers that no remaining enabled feature needs. This also cleans up leftovers from a feature
+that was disabled earlier. Tools shared with remaining enabled features (for example Node.js when
+another feature still uses it) and core tools such as `uv` stay. Plugins are deleted with
+`vim.pack.del`, so `nvim-pack-lock.json` is updated; commit that change if the config lives in
+Git. Rust in the default shared `~/.cargo` and `~/.rustup` is kept with a warning; only a Rust
+toolchain inside the configured language tools folder is removed automatically.
 
 | Feature | Gives you |
 |---|---|
@@ -155,7 +166,7 @@ plugin that does it, so you can swap the plugin and keep the file.
 | update plugins           | `:lua vim.pack.update()`, review, confirm; commit the lockfile  |
 | add a language server    | create `lsp/<name>.lua` (copy any file there)                   |
 | add a formatter / linter | `lua/plugins/format.lua` / `lua/plugins/lint.lua`               |
-| add a feature            | `lua/config/features.lua` and `tools_for` in `sh/env.sh`        |
+| add a feature            | `lua/config/features.lua`; `tools_for`, `parsers_for`, `plugins_for` in `sh/env.sh` |
 | add a leader group name  | the `clues` list in `lua/plugins/mini.lua`                      |
 
 Plugins never update by themselves, so nothing changes until you ask.
@@ -164,8 +175,8 @@ Plugins never update by themselves, so nothing changes until you ask.
 
 Zig as an example:
 
-1. **`sh/tools.sh`**: a `describe` line and an `install_zls` function.
-2. **`sh/env.sh`**: add `zig` to `NAMES`, a `zig)` line in `tools_for`, and (if needed) in `parsers_for`.
+1. **`sh/tools.sh`**: `describe`, `install_zls`, and `uninstall_zls` functions.
+2. **`sh/env.sh`**: add `zig` to `NAMES`, plus `zig)` lines in `tools_for`, `parsers_for`, and `plugins_for` (if needed).
 3. **`lsp/zls.lua`**: copy `lsp/gopls.lua`.
 4. **`lua/config/features.lua`**: `zig = { 'zls' }` in `M.servers`.
 5. If needed: `use('zig', ...)` in `lua/plugins/format.lua`, and `after/ftplugin/zig.lua`.

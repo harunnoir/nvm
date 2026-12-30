@@ -36,15 +36,16 @@ use_home() {
         CARGO_HOME=${CARGO_HOME:-$HOME/.cargo}
         RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}
         GOPATH=${GOPATH:-$HOME/go}
+        UV_TOOL_DIR=${UV_TOOL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/uv/tools}
+        UV_CACHE_DIR=${UV_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/uv}
     else
         CARGO_HOME=$LANG_HOME/cargo
         RUSTUP_HOME=$LANG_HOME/rustup
         GOPATH=$LANG_HOME/go
         UV_TOOL_DIR=$LANG_HOME/uv-tools
         UV_CACHE_DIR=$LANG_HOME/cache/uv
-        export UV_TOOL_DIR UV_CACHE_DIR
     fi
-    export CARGO_HOME RUSTUP_HOME GOPATH
+    export CARGO_HOME RUSTUP_HOME GOPATH UV_TOOL_DIR UV_CACHE_DIR
     PATH="$LANG_BIN:$GOPATH/bin:$CARGO_HOME/bin:$CORE_BIN:$PATH"
     use_dest core
 }

@@ -478,6 +478,146 @@ install_stylua() {
     install_from JohnnyMorganz/StyLua "stylua-$name-$arch"'\.zip$' stylua
 }
 
+# --- Removing tools ----------------------------------------------------------
+# Removal only touches files these scripts install, never shared system copies.
+
+remove_path() {
+    for _p in "$@"; do
+        [ -n "$_p" ] || continue
+        if [ -e "$_p" ] || [ -L "$_p" ]; then rm -rf "$_p"; fi
+    done
+}
+
+# remove_links_under DIR -- remove symlinks in BIN that point inside DIR.
+remove_links_under() {
+    _dir=${1%/}
+    [ -n "$_dir" ] && [ -d "$BIN" ] || return 0
+    for _link in "$BIN"/*; do
+        [ -L "$_link" ] || continue
+        _target=$(readlink "$_link" 2>/dev/null) || continue
+        case $_target in
+            "$_dir"/*) rm -f "$_link" ;;
+        esac
+    done
+}
+
+# uv_tool_uninstall PACKAGE... -- remove uv tools and their bin symlinks only when
+# they live in UV_TOOL_DIR. Existing pipx or system installations are left alone.
+uv_tool_uninstall() {
+    for _pkg in "$@"; do
+        [ -n "$_pkg" ] || continue
+        _tool_dir=${UV_TOOL_DIR%/}/$_pkg
+        remove_links_under "$_tool_dir"
+        remove_path "$_tool_dir"
+    done
+}
+
+# npm_tool_uninstall PACKAGE... -- remove npm packages and links pointing to them.
+npm_tool_uninstall() {
+    _modules=${BIN%/bin}/lib/node_modules
+    if [ -d "$BIN" ]; then
+        for _link in "$BIN"/*; do
+            [ -L "$_link" ] || continue
+            _target=$(readlink "$_link" 2>/dev/null) || continue
+            for _pkg in "$@"; do
+                case $_target in
+                    *"/lib/node_modules/$_pkg/"*)
+                        rm -f "$_link"
+                        break ;;
+                esac
+            done
+        done
+    fi
+    for _pkg in "$@"; do
+        remove_path "$_modules/$_pkg"
+        case $_pkg in
+            */*) rmdir "$_modules/${_pkg%%/*}" 2>/dev/null || true ;;
+        esac
+    done
+}
+
+rust_owned() {
+    _lang=${LANG_HOME%/}
+    _cargo=${CARGO_HOME%/}
+    _rustup=${RUSTUP_HOME%/}
+    [ -n "$_lang" ] || return 1
+    # The default places are shared with any other Rust work on this machine.
+    case $_cargo in "$HOME/.cargo" | "$HOME/.rustup") return 1 ;; esac
+    case $_rustup in "$HOME/.cargo" | "$HOME/.rustup") return 1 ;; esac
+    case $_cargo in "$_lang"/*) ;; *) return 1 ;; esac
+    case $_rustup in "$_lang"/*) ;; *) return 1 ;; esac
+    return 0
+}
+
+uninstall_basedpyright() { uv_tool_uninstall basedpyright; }
+uninstall_flake8() { uv_tool_uninstall flake8; }
+uninstall_autopep8() { uv_tool_uninstall autopep8; }
+uninstall_docformatter() { uv_tool_uninstall docformatter; }
+uninstall_ipython() { uv_tool_uninstall ipython; }
+uninstall_ptpython() { uv_tool_uninstall ptpython; }
+uninstall_norminette() { uv_tool_uninstall norminette; }
+uninstall_c_formatter_42() { uv_tool_uninstall c-formatter-42; }
+uninstall_clang_format() { uv_tool_uninstall clang-format; }
+uninstall_slither() { uv_tool_uninstall slither-analyzer; }
+uninstall_solc_select() { uv_tool_uninstall solc-select; }
+uninstall_semgrep() { uv_tool_uninstall semgrep; }
+uninstall_bandit() { uv_tool_uninstall bandit; }
+
+uninstall_vscode_langservers() { npm_tool_uninstall vscode-langservers-extracted; }
+uninstall_bash_language_server() { npm_tool_uninstall bash-language-server; }
+uninstall_solidity_language_server() { npm_tool_uninstall @nomicfoundation/solidity-language-server; }
+uninstall_typescript_language_server() { npm_tool_uninstall typescript typescript-language-server; }
+
+uninstall_node() {
+    remove_links_under "$SHARE/node"
+    remove_path "$SHARE/node"
+}
+
+uninstall_clangd() {
+    remove_links_under "$SHARE/clangd"
+    remove_path "$SHARE/clangd"
+}
+
+uninstall_go() {
+    remove_links_under "$SHARE/go"
+    remove_path "$SHARE/go"
+}
+
+uninstall_gopls() { remove_path "$GOPATH/bin/gopls"; }
+uninstall_gofumpt() { remove_path "$GOPATH/bin/gofumpt"; }
+
+uninstall_rust() {
+    if rust_owned; then
+        remove_path "${CARGO_HOME%/}" "${RUSTUP_HOME%/}"
+    else
+        warn "Rust in $CARGO_HOME and $RUSTUP_HOME is shared outside $LANG_HOME; left alone"
+    fi
+}
+
+uninstall_foundry() { remove_path "$BIN/forge" "$BIN/cast" "$BIN/anvil" "$BIN/chisel"; }
+uninstall_gcc_latest() {
+    use_dest lang
+    remove_path "$BIN/g++-latest" "$BIN/gcc-latest" "$SHARE/gcc"
+}
+uninstall_biome() { remove_path "$BIN/biome"; }
+uninstall_stylua() { remove_path "$BIN/stylua"; }
+uninstall_shellcheck() { remove_path "$BIN/shellcheck"; }
+uninstall_shfmt() { remove_path "$BIN/shfmt"; }
+uninstall_zk() { remove_path "$BIN/zk"; }
+uninstall_opencode() { remove_path "$BIN/opencode"; }
+uninstall_uv() { remove_path "$BIN/uv"; }
+
+# uninstall_tool NAME -- remove one installed feature tool, if present.
+uninstall_tool() {
+    use_dest "$(dest_for "$1")"
+    if command -v "uninstall_$1" >/dev/null 2>&1; then
+        "uninstall_$1"
+    else
+        warn "no uninstaller for tool: $1"
+        return 1
+    fi
+}
+
 # install_parsers LANGUAGE... -- ask Neovim's nvim-treesitter to build parsers in one run.
 install_parsers() {
     [ "$#" -gt 0 ] || return 0
