@@ -98,13 +98,11 @@ unique() {
     echo $seen
 }
 
-# wanted NAME... -- every tool and parser those features need.
+# wanted NAME... -- every external tool those features need.
+# Tree-sitter parsers are managed automatically by Neovim/nvim-treesitter.
 wanted() {
     list=''
-    for name in "$@"; do
-        list="$list $(tools_for "$name")"
-        for parser in $(parsers_for "$name"); do list="$list parser_$parser"; done
-    done
+    for name in "$@"; do list="$list $(tools_for "$name")"; done
     unique $list
 }
 
@@ -335,7 +333,6 @@ case $command in
             say "Enabled:$(printf ' %s' $names)"
         fi
         fetch_plugins $names || die 'some plugins could not be fetched'
-        install_missing_parsers $names || true
         left=$(missing_labeled $(wanted $names))
         if [ -n "$left" ] && [ "$DRY_RUN" != 1 ]; then
             warn "still missing: $left"
@@ -446,7 +443,6 @@ case $command in
         [ "$failed" = 0 ] || exit 1 ;;
     install)
         install_tools $ESSENTIAL $HELPERS $(wanted $(enabled))
-        install_missing_parsers $(enabled) || true
         ;;
     help) usage ;;
     *) die "unknown command: $command (try: env.sh help)" ;;
